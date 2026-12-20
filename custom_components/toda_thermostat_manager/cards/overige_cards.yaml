@@ -1,0 +1,893 @@
+[
+  {
+    "cards": [
+      {
+        "name": "[[[ \n  const c = states['sensor.toda_selected_climate']?.attributes?.climate;\n  if (!c) return 'Slimme Heating - Geen climate geselecteerd';\n  return 'Slimme Heating - ' +\n    (states[c]?.attributes?.friendly_name || c);\n]]]\n",
+        "styles": {
+          "card": [
+            {
+              "padding": "8px"
+            },
+            {
+              "background": "none"
+            },
+            {
+              "box-shadow": "none"
+            }
+          ]
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": "1 / 4"
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n      const blocks = data.schedule.monday || [];\n\n      const toMinutes = t => {\n        const [h, m] = t.split(':').map(Number);\n        return h * 60 + m;\n      };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Maandag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "monday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.tuesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Dinsdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "tuesday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.wednesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Woensdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "wednesday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.thursday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Donderdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "thursday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.friday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Vrijdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "friday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.saturday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zaterdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "saturday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.sunday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zondag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "6px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content icon\""
+            },
+            {
+              "grid-template-columns": "1fr auto"
+            }
+          ],
+          "icon": [
+            {
+              "color": "var(--secondary-text-color)"
+            },
+            {
+              "width": "24px"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "call-service",
+          "service": "toda_thermostat_manager.select_day",
+          "service_data": {
+            "day": "sunday"
+          }
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "icon": "mdi:close-circle",
+        "name": "Sluiten",
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            },
+            {
+              "border-radius": "8px"
+            },
+            {
+              "background": "#9E9E9E"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "icon": [
+            {
+              "width": "20px"
+            },
+            {
+              "color": "white"
+            }
+          ],
+          "name": [
+            {
+              "font-size": "14px"
+            },
+            {
+              "font-weight": "bold"
+            },
+            {
+              "color": "white"
+            }
+          ]
+        },
+        "tap_action": {
+          "action": "navigate",
+          "navigation_path": "__TODA_BEHEER_VIEW_PATH__"
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      }
+    ],
+    "visibility": [
+      {
+        "condition": "state",
+        "entity": "sensor.toda_view_mode",
+        "state_not": "schedule"
+      }
+    ],
+    "layout": {
+      "grid-template-columns": "0% 100% 0%"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    }
+  },
+  {
+    "cards": [
+      {
+        "content": "<div style=\"font-weight:bold; font-size:16px; margin-bottom:8px;\">\n  Climate Editor\n</div>\n",
+        "type": "markdown",
+        "view_layout": {
+          "grid-column": "1 / 4"
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const ed = states['sensor.toda_editor_climate'];\n  if (!ed) return 'Geen editor data';\n\n  const climate = ed.state;\n  const day = ed.attributes.day;\n\n  if (!climate || !day) {\n    return 'Geen climate of dag geselecteerd';\n  }\n\n  return `\n    <b>Climate:</b> ${climate}<br>\n    <b>Dag:</b> ${day}\n  `;\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ]
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const ed = states['sensor.toda_editor_climate'];\n  if (!ed) return 'Geen editor data';\n\n  const blocks = ed.attributes.blocks;\n  if (!blocks || blocks.length === 0) {\n    return 'Geen blokken voor deze dag';\n  }\n\n  return blocks.map((b, i) => `\n    <div style=\"\n      margin-bottom:8px;\n      padding:8px;\n      border-radius:8px;\n      background: rgba(0,0,0,0.05);\n    \">\n      <b>Blok ${i + 1}</b><br>\n      Tijd: ${b.start} - ${b.end}<br>\n      Temp: ${b.temperature ?? '-'} graden<br>\n      HVAC: ${b.hvac_mode ?? '-'}<br>\n      Fan: ${b.fan_mode ?? '-'}<br>\n      Swing: ${b.swing_mode ?? '-'}\n    </div>\n  `).join('');\n]]]\n"
+        },
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ]
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "cards": [
+          {
+            "icon": "mdi:close-circle",
+            "name": "Sluiten",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#9E9E9E"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_close"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:content-save",
+            "name": "Opslaan",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#4CAF50"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_save"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:cancel",
+            "name": "Annuleren",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#E53935"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_cancel"
+            },
+            "type": "custom:button-card"
+          }
+        ],
+        "type": "horizontal-stack",
+        "view_layout": {
+          "grid-column": 2
+        }
+      }
+    ],
+    "visibility": [
+      {
+        "condition": "template",
+        "value_template": "false"
+      }
+    ],
+    "layout": {
+      "grid-template-columns": "2% 96% 2%"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    }
+  },
+  {
+    "cards": [
+      {
+        "name": "[[[\n    const meta = states['sensor.toda_editor_meta']?.attributes;\n    if (!meta) return 'Geen editor data';\n    return `Editor - ${meta.friendly_name} (${meta.day})`;\n]]]\n",
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            },
+            {
+              "background": "none"
+            },
+            {
+              "box-shadow": "none"
+            }
+          ]
+        },
+        "type": "custom:button-card"
+      },
+      {
+        "custom_fields": {
+          "slider": "[[[\n    const t = states['sensor.toda_editor_temperature']?.attributes;\n    if (!t) return 'Geen temperatuurdata';\n\n    const min = t.min ?? 5;\n    const max = t.max ?? 30;\n    const step = t.step ?? 0.5;\n    const target = t.target ?? t.current ?? 20;\n    const current = t.current ?? '-';\n\n    return `\n        <input type=\"range\"\n            min=\"${min}\"\n            max=\"${max}\"\n            step=\"${step}\"\n            value=\"${target}\"\n            style=\"width:100%;\"\n        />\n        <div style=\"text-align:center;margin-top:6px;\">\n            Doel ${target} graden | Huidig ${current} graden\n        </div>\n    `;\n]]]\n"
+        },
+        "name": "Temperatuur",
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            }
+          ],
+          "custom_fields": {
+            "slider": [
+              {
+                "padding": "8px"
+              }
+            ]
+          },
+          "grid": [
+            {
+              "grid-template-areas": "\"n\" \"slider\""
+            }
+          ]
+        },
+        "type": "custom:button-card"
+      },
+      {
+        "cards": [
+          {
+            "card": {
+              "title": "Modi",
+              "type": "entities"
+            },
+            "filter": {
+              "include": [
+                {
+                  "entity_id": "sensor.toda_editor_mode_*"
+                }
+              ]
+            },
+            "sort": {
+              "method": "name"
+            },
+            "type": "custom:auto-entities"
+          }
+        ],
+        "type": "vertical-stack"
+      },
+      {
+        "custom_fields": {
+          "blocks": "[[[\n    const b = states['sensor.toda_editor_blocks']?.attributes?.blocks;\n    if (!b || !b.length) return 'Geen blokken';\n\n    return b.map(bl => `\n        <div style=\"padding:6px;border-bottom:1px solid #ddd;\">\n            ${bl.start} - ${bl.end} -> ${bl.temperature} graden\n        </div>\n    `).join('');\n]]]\n"
+        },
+        "name": "Schema",
+        "styles": {
+          "card": [
+            {
+              "padding": "12px"
+            }
+          ],
+          "custom_fields": {
+            "blocks": [
+              {
+                "padding": "8px"
+              }
+            ]
+          },
+          "grid": [
+            {
+              "grid-template-areas": "\"n\" \"blocks\""
+            }
+          ]
+        },
+        "type": "custom:button-card"
+      },
+      {
+        "cards": [
+          {
+            "icon": "mdi:close-circle",
+            "name": "Sluiten",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#9E9E9E"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_close"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:content-save",
+            "name": "Opslaan",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#4CAF50"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_save"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:cancel",
+            "name": "Annuleren",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#E53935"
+                },
+                {
+                  "box-shadow": "var(--ha-card-box-shadow)"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_cancel"
+            },
+            "type": "custom:button-card"
+          }
+        ],
+        "type": "horizontal-stack",
+        "view_layout": null
+      }
+    ],
+    "visibility": [
+      {
+        "condition": "state",
+        "entity": "sensor.toda_view_mode",
+        "state_not": "week"
+      },
+      {
+        "condition": "state",
+        "entity": "sensor.toda_blockdt_live",
+        "state_not": "active"
+      }
+    ],
+    "layout": {
+      "grid-template-columns": "100%",
+      "grid-template-rows": "auto auto auto 1fr"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    }
+  }
+]

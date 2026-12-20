@@ -1,0 +1,531 @@
+{
+  "cards": [
+    {
+      "content": "# Beheer Climate Entiteiten\n*Voeg climate entiteiten toe of verwijder ze uit ToDa*",
+      "type": "markdown"
+    },
+    {
+      "entities": [
+        {
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "name": "Toevoegen/verwijderen Schedule Mode"
+        }
+      ],
+      "show_header_toggle": false,
+      "type": "entities"
+    },
+    {
+      "entities": [
+        {
+          "entity": "input_select.toda_schedule_modes",
+          "name": "Schedule mode"
+        }
+      ],
+      "show_header_toggle": false,
+      "type": "entities"
+    },
+    {
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "### Schedule modes toevoegen"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_text.toda_schedule_mode_naam_2",
+              "name": "Naam"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "cards": [
+            {
+              "type": "custom:button-card",
+              "icon": "mdi:plus-circle",
+              "name": "Toevoegen",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#4CAF50"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_button.press",
+                "target": {
+                  "entity_id": "input_button.toda_add_schedule_mode"
+                }
+              }
+            },
+            {
+              "icon": "mdi:close-circle-outline",
+              "name": "Annuleren",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#9E9E9E"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.toda_schedule_modes_actie_2"
+                },
+                "data": {
+                  "option": "kies"
+                }
+              },
+              "type": "custom:button-card"
+            }
+          ],
+          "type": "horizontal-stack"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "Toevoegen"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "### Schedule mode verwijderen"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_select.toda_schedule_modes",
+              "name": "Te verwijderen"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "cards": [
+            {
+              "type": "custom:button-card",
+              "icon": "mdi:trash-can-outline",
+              "name": "Verwijderen",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#E53935"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_button.press",
+                "target": {
+                  "entity_id": "input_button.toda_remove_schedule_mode"
+                }
+              }
+            },
+            {
+              "icon": "mdi:close-circle-outline",
+              "name": "Annuleren",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#9E9E9E"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.toda_schedule_modes_actie_2"
+                },
+                "data": {
+                  "option": "kies"
+                }
+              },
+              "type": "custom:button-card"
+            }
+          ],
+          "type": "horizontal-stack"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "Verwijderen"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "double_tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_off",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_remove_open"
+            }
+          },
+          "extra_actions": [
+            {
+              "action": "call-service",
+              "service": "input_boolean.turn_off",
+              "service_data": {
+                "entity_id": "input_boolean.toda_climate_remove_open"
+              }
+            }
+          ],
+          "icon": "mdi:plus-circle",
+          "name": "Toevoegen",
+          "styles": {
+            "card": [
+              {
+                "padding": "6px"
+              },
+              {
+                "min-height": "36px"
+              },
+              {
+                "border-radius": "8px"
+              },
+              {
+                "background": "#4CAF50"
+              }
+            ],
+            "icon": [
+              {
+                "width": "18px"
+              },
+              {
+                "color": "white"
+              }
+            ],
+            "name": [
+              {
+                "font-size": "13px"
+              },
+              {
+                "font-weight": "bold"
+              },
+              {
+                "color": "white"
+              }
+            ]
+          },
+          "tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_on",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_add_open"
+            }
+          },
+          "type": "custom:button-card"
+        },
+        {
+          "double_tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_off",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_add_open"
+            }
+          },
+          "extra_actions": [
+            {
+              "action": "call-service",
+              "service": "input_boolean.turn_off",
+              "service_data": {
+                "entity_id": "input_boolean.toda_climate_add_open"
+              }
+            }
+          ],
+          "icon": "mdi:trash-can-outline",
+          "name": "Verwijderen",
+          "styles": {
+            "card": [
+              {
+                "padding": "6px"
+              },
+              {
+                "min-height": "36px"
+              },
+              {
+                "border-radius": "8px"
+              },
+              {
+                "background": "#E53935"
+              }
+            ],
+            "icon": [
+              {
+                "width": "18px"
+              },
+              {
+                "color": "white"
+              }
+            ],
+            "name": [
+              {
+                "font-size": "13px"
+              },
+              {
+                "font-weight": "bold"
+              },
+              {
+                "color": "white"
+              }
+            ]
+          },
+          "tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_on",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_remove_open"
+            }
+          },
+          "type": "custom:button-card"
+        }
+      ],
+      "type": "horizontal-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "kies"
+        }
+      ]
+    },
+    {
+      "card": {
+        "columns": 1,
+        "square": false,
+        "type": "grid"
+      },
+      "card_param": "cards",
+      "filter": {
+        "template": "{% set selected =\n  state_attr('sensor.toda_selected_climates','entities') or [] %}\n{% for e in selected %} {{\n  {\n    \"type\": \"custom:mushroom-template-card\",\n    \"entity\": e,\n    \"primary\": state_attr(e, \"friendly_name\") or e,\n    \"layout\": \"horizontal\",\n\n    \"tap_action\": {\n      \"action\": \"call-service\",\n      \"service\": \"toda_thermostat_manager.select_climate_weekvw\",\n      \"data\": { \"entity_id\": e }\n    },\n\n    \"double_tap_action\": {\n      \"action\": \"call-service\",\n      \"service\": \"toda_thermostat_manager.add_climate\",\n      \"data\": { \"entity_id\": e }\n    },\n\n    \"hold_action\": {\n      \"action\": \"call-service\",\n      \"service\": \"toda_thermostat_manager.remove_climate\",\n      \"data\": { \"entity_id\": e }\n    }\n  }\n}}, {% endfor %}\n"
+      },
+      "type": "custom:auto-entities",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "kies"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "content": "<div style=\"background:#4CAF50;padding:6px;border-radius:6px;\">\n  <b>Climate toevoegen (dubbelklik)</b>\n</div>\n",
+          "type": "markdown"
+        },
+        {
+          "card": {
+            "columns": 1,
+            "square": false,
+            "type": "grid"
+          },
+          "card_param": "cards",
+          "filter": {
+            "template": "{% set selected =\n  state_attr('sensor.toda_selected_climates','entities') or [] %}\n{% set available =\n  states.climate\n  | map(attribute='entity_id')\n  | reject('in', selected)\n  | list %}\n{% for e in available %} {{\n  {\n    \"type\": \"custom:mushroom-template-card\",\n    \"entity\": e,\n    \"primary\": state_attr(e, \"friendly_name\") or e,\n    \"layout\": \"horizontal\",\n    \"tap_action\": { \"action\": \"none\" },\n    \"double_tap_action\": {\n      \"action\": \"call-service\",\n      \"service\": \"toda_thermostat_manager.add_climate\",\n      \"data\": { \"entity_id\": e }\n    },\n    \"card_mod\": {\n      \"style\": \"ha-card { background: rgba(76,175,80,0.18); }\"\n    }\n  }\n}}, {% endfor %}\n"
+          },
+          "type": "custom:auto-entities"
+        },
+        {
+          "name": "Sluiten",
+          "tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_off",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_add_open"
+            }
+          },
+          "type": "custom:button-card"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_boolean.toda_climate_add_open",
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "content": "<div style=\"background:#E53935;padding:6px;border-radius:6px;\">\n  <b>Climate verwijderen (long press)</b>\n</div>\n",
+          "type": "markdown"
+        },
+        {
+          "card": {
+            "columns": 1,
+            "square": false,
+            "type": "grid"
+          },
+          "card_param": "cards",
+          "filter": {
+            "template": "{% set selected =\n  state_attr('sensor.toda_selected_climates','entities') or [] %}\n{% for e in selected %} {{\n  {\n    \"type\": \"custom:mushroom-template-card\",\n    \"entity\": e,\n    \"primary\": state_attr(e, \"friendly_name\") or e,\n    \"layout\": \"horizontal\",\n    \"tap_action\": { \"action\": \"none\" },\n    \"hold_action\": {\n      \"action\": \"call-service\",\n      \"service\": \"toda_thermostat_manager.remove_climate\",\n      \"data\": { \"entity_id\": e }\n    },\n    \"card_mod\": {\n      \"style\": \"ha-card { background: rgba(229,57,53,0.18); }\"\n    }\n  }\n}}, {% endfor %}\n"
+          },
+          "type": "custom:auto-entities"
+        },
+        {
+          "name": "Sluiten",
+          "tap_action": {
+            "action": "call-service",
+            "service": "input_boolean.turn_off",
+            "service_data": {
+              "entity_id": "input_boolean.toda_climate_remove_open"
+            }
+          },
+          "type": "custom:button-card"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_boolean.toda_climate_remove_open",
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "custom:button-card",
+      "custom_fields": {
+        "content": "[[[\n  const root = document.querySelector('home-assistant');\n  if (root?.hass?.connection && !window.__todaNavSubscribed) {\n    window.__todaNavSubscribed = true;\n    root.hass.connection.subscribeEvents((ev) => {\n      const d = ev.data || {};\n      let p = (d.navigation_path || '').trim();\n      if (!p) {\n        const dash = (d.hidden_dashboard || '').trim();\n        const view = (d.hidden_view || 'ToDa').trim() || 'ToDa';\n        p = dash ? '/lovelace-' + dash + '/' + view : '/lovelace/' + view;\n      }\n      if (!p) return;\n      if (p.charAt(0) !== '/') p = '/' + p;\n      window.history.pushState(null, '', p);\n      window.dispatchEvent(new PopStateEvent('popstate'));\n    }, 'toda_thermostat_manager_entity_selected');\n  }\n  return '';\n]]]\n"
+      },
+      "styles": {
+        "card": [
+          {
+            "display": "none"
+          }
+        ]
+      }
+    }
+  ],
+  "type": "vertical-stack"
+}

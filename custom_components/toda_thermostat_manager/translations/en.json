@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thermostaten Manager",
+        "description": "Kies de view voor de ToDa beheer-card en de dashboard/view voor de verborgen card.",
+        "data": {
+          "beheer_view": "Beheer view (dashboard/view)",
+          "hidden_dashboard": "Dashboard voor verborgen view (leeg = zelfde)",
+          "hidden_view": "Pad verborgen view",
+          "hidden_view_title": "Titel verborgen view",
+          "navigation_path": "Navigeer naar pad bij klik op entiteit"
+        },
+        "data_description": {
+          "beheer_view": "Bijv. toda-overview/tijdelijk",
+          "hidden_dashboard": "Leeg laten gebruikt het dashboard uit 'Beheer view'",
+          "navigation_path": "Bijv. /kiosk-nw; leeg = verborgen ToDa-view"
+        }
+      }
+    },
+    "error": {
+      "invalid_beheer_view": "Gebruik het formaat dashboard/view, bijv. toda-overview/tijdelijk"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thermostaten Manager instellen",
+        "description": "Kies de view voor de ToDa beheer-card en de dashboard/view voor de verborgen card.",
+        "data": {
+          "beheer_view": "Beheer view (dashboard/view)",
+          "hidden_dashboard": "Dashboard voor verborgen view (leeg = zelfde)",
+          "hidden_view": "Pad verborgen view",
+          "hidden_view_title": "Titel verborgen view",
+          "navigation_path": "Navigeer naar pad bij klik op entiteit"
+        },
+        "data_description": {
+          "beheer_view": "Bijv. toda-overview/tijdelijk",
+          "hidden_dashboard": "Leeg laten gebruikt het dashboard uit 'Beheer view'",
+          "navigation_path": "Bijv. /kiosk-nw; leeg = verborgen ToDa-view"
+        }
+      }
+    },
+    "error": {
+      "invalid_beheer_view": "Gebruik het formaat dashboard/view, bijv. toda-overview/tijdelijk"
+    }
+  }
+}

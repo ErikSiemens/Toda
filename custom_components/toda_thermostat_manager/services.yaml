@@ -1,0 +1,153 @@
+add_climate:
+  name: Add climate entity
+  description: Add a climate entity to the thermostaten list
+  fields:
+    entity_id:
+      name: Climate entity
+      description: Climate entity to add
+      required: true
+      selector:
+        entity:
+          domain: climate
+
+add_all_climates:
+  name: Alle climates toevoegen
+  description: Voeg alle beschikbare climate-entiteiten toe aan de huidige schedule-mode.
+
+remove_all_climates:
+  name: Alle climates verwijderen
+  description: Verwijder alle geselecteerde climate-entiteiten uit de huidige schedule-mode.
+
+copy_day_dialog_open:
+  name: Copy day dialog open
+  description: Open het dialoogvenster om een dagschema naar andere dagen te kopiëren (zelfde climate).
+
+copy_day_dialog_toggle:
+  name: Copy day dialog toggle
+  description: Vink een dag aan/uit in het kopieer-dialoog. Engelse dag-sleutel (monday..sunday).
+  fields:
+    day:
+      name: Day
+      description: Engelse dag-sleutel (monday, tuesday, wednesday, thursday, friday, saturday, sunday)
+      required: true
+      selector:
+        text:
+
+copy_day_dialog_save:
+  name: Copy day dialog save
+  description: Kopieer het bron-dagschema naar de geselecteerde dagen (zelfde climate) en sluit dialoog.
+
+copy_day_dialog_close:
+  name: Copy day dialog close
+  description: Sluit het kopieer-dagen dialoogvenster.
+
+refresh_week_view:
+  name: Refresh week view
+  description: Ververs de Slimme Heating weekoverzicht-sensor voor de geselecteerde climate.
+
+
+scheduledt_save:
+  name: ScheduleDT save
+  description: Commit de schedule-editor werkkopie naar store en ververs Slimme Heating.
+
+scheduledt_cancel:
+  name: ScheduleDT cancel
+  description: Annuleer alleen kopie-dag/entiteit wijzigingen; herstel laatste blok-snapshot.
+
+scheduledt_close:
+  name: ScheduleDT close
+  description: Sluit schedule editor en verwerp alle niet-opgeslagen wijzigingen.
+
+copy_entities_dialog_open:
+  name: Copy entities dialog open
+  description: Open dialoog om dagschema naar andere entiteiten en dagen te kopiëren (buffer).
+
+copy_entities_dialog_toggle_day:
+  name: Copy entities dialog toggle day
+  description: Vink een dag aan/uit in kopieer-entiteiten dialoog.
+  fields:
+    day:
+      name: Day
+      description: Engelse dag-sleutel (monday..sunday)
+      required: true
+      selector:
+        text:
+
+copy_entities_dialog_toggle_entity:
+  name: Copy entities dialog toggle entity
+  description: Vink een climate-entiteit aan/uit in kopieer-entiteiten dialoog.
+  fields:
+    entity_id:
+      name: Climate entity
+      description: Climate entity_id (of gebruik index vanuit dashboard-slot)
+      required: false
+      selector:
+        entity:
+          domain: climate
+    index:
+      name: Index
+      description: Index in available_entities (dashboard-slot)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 200
+          mode: box
+
+copy_entities_dialog_save:
+  name: Copy entities dialog save
+  description: Kopieer bron-dag naar geselecteerde entiteiten x dagen in scheduledt-buffer.
+
+copy_entities_dialog_close:
+  name: Copy entities dialog close
+  description: Sluit kopieer-entiteiten dialoog.
+
+set_bewerkmodus:
+  name: Set bewerkmodus
+  description: Zet de bewerkmodus aan of uit. Aan = geselecteerde mode bewerken zonder de runtime-mode te wijzigen.
+  fields:
+    enabled:
+      name: Enabled
+      description: True om bewerkmodus aan te zetten, false om terug te gaan naar de runtime-mode.
+      required: true
+      selector:
+        boolean:
+
+set_edit_mode:
+  name: Set edit mode
+  description: Kies welke schedule-mode in bewerkmodus wordt bewerkt.
+  fields:
+    mode:
+      name: Mode
+      description: Naam van de te bewerken schedule-mode.
+      required: true
+      selector:
+        text:
+
+set_heo_koppeling:
+  name: Set HEO koppeling
+  description: Zet de HEO-koppeling (handshake) aan of uit. Default uit = standalone.
+  fields:
+    enabled:
+      name: Enabled
+      description: True om HEO-koppeling aan te zetten.
+      required: true
+      selector:
+        boolean:
+
+set_heo_gate:
+  name: Set HEO gate
+  description: Zet de HEO write-gate aan/uit en optioneel de gate-entiteit. Gate uit = ToDa schrijft normaal. Gate aan = ToDa schrijft alleen als de gate-entiteit toestaat; ontbrekend/onbekend = fail-safe allow.
+  fields:
+    enabled:
+      name: Enabled
+      description: True om de write-gate aan te zetten.
+      required: false
+      selector:
+        boolean:
+    entity_id:
+      name: Gate entity
+      description: Binaire gate-entiteit (default binary_sensor.heo_write_allowed).
+      required: false
+      selector:
+        text:
