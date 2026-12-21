@@ -14,14 +14,29 @@ from typing import Any
 
 import yaml
 
+from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+
+from .const import beheer_view_from_config
 
 _LOGGER = logging.getLogger(__name__)
 
 CARDS_DIR = Path(__file__).parent / "cards"
 BEHEER_CARD_FILE = CARDS_DIR / "beheer_entiteiten.yaml"
 OVERIGE_CARDS_FILE = CARDS_DIR / "overige_cards.yaml"
+
+# Frontend cards used by the packaged dashboard cards. Each entry is
+# (resource filename fragment, display name, HACS owner/repository).
+REQUIRED_FRONTEND_CARDS = (
+    ("mushroom.js", "Mushroom", "piitaya/lovelace-mushroom"),
+    ("auto-entities.js", "auto-entities", "thomasloven/lovelace-auto-entities"),
+    ("button-card.js", "button-card", "custom-cards/button-card"),
+    ("layout-card.js", "layout-card", "thomasloven/lovelace-layout-card"),
+    ("card-mod.js", "card-mod", "thomasloven/lovelace-card-mod"),
+)
+
+NOTIFICATION_ID = "toda_install_dashboard"
 
 
 def _load_yaml_file(path: Path, replacements: dict[str, str] | None = None) -> Any:
@@ -153,3 +168,94 @@ async def async_install_dashboard(
         hidden_dashboard_url_path,
         hidden_view_path,
     )
+
+
+def missing_frontend_cards(hass: HomeAssistant) -> list[tuple[str, str, str]]:
+    """Return required cards whose JS resource is not registered in Lovelace."""
+    lovelace_data = hass.data.get("lovelace")
+    resources = getattr(lovelace_data, "resources", None)
+    items = resources.async_items() if resources is not None else []
+    urls = " ".join(str(item.get("url") or "") for item in items).lower()
+    return [card for card in REQUIRED_FRONTEND_CARDS if card[0] not in urls]
+
+
+async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> bool:
+    """Install the packaged cards from config data and report via notification.
+
+    Shared by the config flow/options flow (automatic install) and the manual
+    install button. Returns True only when the dashboard write succeeded.
+    """
+    dashboard, view = beheer_view_from_config(data)
+    hidden_dashboard = (data.get("hidden_dashboard") or "").strip() or dashboard
+    hidden_view = (data.get("hidden_view") or "").strip() or "ToDa"
+    hidden_title = (data.get("hidden_view_title") or "").strip() or "ToDa"
+
+    if not dashboard or not view:
+        _LOGGER.error(
+            "ToDa dashboard install: invalid beheer_view %r", data.get("beheer_view")
+        )
+        persistent_notification.async_create(
+            hass,
+            "ToDa dashboard install mislukt: kies bij Beheer view een bestaande "
+            "dashboard/view uit de lijst.",
+            title="ToDa",
+            notification_id=NOTIFICATION_ID,
+        )
+        return False
+
+    missing = missing_frontend_cards(hass)
+    if missing:
+        lines = []
+        for _filename, name, repository in missing:
+            owner, repo = repository.split("/", 1)
+            link = (
+                "https://my.home-assistant.io/redirect/marketplace_repository/"
+                f"?owner={owner}&repository={repo}"
+            )
+            lines.append(f"- [{name}]({link})")
+        _LOGGER.warning(
+            "ToDa dashboard install skipped, missing frontend cards: %s",
+            ", ".join(name for _f, name, _r in missing),
+        )
+        persistent_notification.async_create(
+            hass,
+            "ToDa dashboard niet geïnstalleerd: deze cards ontbreken en zijn "
+            "nodig voor een goede werking van ToDa:\n\n"
+            + "\n".join(lines)
+            + "\n\nKlik op een card om hem in Marketplace te openen en klik op "
+            "Installeren. Installeer alle ontbrekende cards, vernieuw daarna de "
+            "browser en sla de ToDa-configuratie opnieuw op (Configure → Opslaan).",
+            title="ToDa",
+            notification_id=NOTIFICATION_ID,
+        )
+        return False
+
+    try:
+        await async_install_dashboard(
+            hass,
+            dashboard_url_path=dashboard,
+            target_view_path=view,
+            hidden_dashboard_url_path=hidden_dashboard,
+            hidden_view_path=hidden_view,
+            hidden_view_title=hidden_title,
+        )
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("ToDa dashboard install failed")
+        persistent_notification.async_create(
+            hass,
+            "ToDa dashboard install mislukt. Controleer de logs voor details. "
+            "Sla de configuratie opnieuw op om het te herhalen.",
+            title="ToDa",
+            notification_id=NOTIFICATION_ID,
+        )
+        return False
+
+    persistent_notification.async_create(
+        hass,
+        f"ToDa dashboard geïnstalleerd: beheer '{dashboard}/{view}', "
+        f"verborgen view '{hidden_dashboard}/{hidden_view}'.",
+        title="ToDa",
+        notification_id=NOTIFICATION_ID,
+    )
+    return True
+

@@ -20,7 +20,7 @@ A Home Assistant custom integration for managing thermostat (`climate.*`) schedu
 - No external pip requirements (`manifest.json` has no `requirements`).
 - One or more existing `climate` entities in Home Assistant.
   - ToDa is climate-platform agnostic: the climate entities can come from Tuya, MQTT, Zigbee, or any other integration, as long as they are available as `climate.*` entities in Home Assistant.
-- For the optional one-shot dashboard install button: the five HACS frontend cards listed under [Dashboard setup](#dashboard-setup-install-button) must be installed first.
+- **Required:** the five frontend cards listed under [Dashboard setup](#dashboard-setup) (Mushroom, auto-entities, button-card, layout-card and card-mod). They are needed for ToDa's dashboard cards to render and work at all — install them **before** saving the setup form.
 
 ## Installation (HACS - custom repository)
 
@@ -29,54 +29,52 @@ A Home Assistant custom integration for managing thermostat (`climate.*`) schedu
 **Before the first HACS install, create a release on GitHub:**
 
 1. On the GitHub repo page, go to **Releases** → **Create a new release**.
-2. Tag: `v1.0.0`, title e.g. `v1.0.0`.
+2. Tag: `v1.1.0`, title e.g. `v1.1.0`.
 3. Publish the release. (Newer HACS versions expect a release rather than only the default branch; without it the install may fail.)
 4. If you publish a newer version later, bump `version` in `manifest.json` and create a matching release tag.
 
 **Then in Home Assistant:**
 
-1. In HACS, open **Integrations** → menu (⋮) → **Custom repositories**.
+1. In **Settings → Marketplace** (HACS in older versions), open the menu (⋮) → **Custom repositories**.
 2. Add repository: `https://github.com/ErikSiemens/ToDa`
 3. Category: **Integration**.
-4. Install **Thermostaten Manager** (select the `v1.0.0` release if asked).
+4. Install **Thermostat Manager** (select the `v1.1.0` release if asked).
 5. Restart Home Assistant.
-6. Add the integration via Home Assistant UI: **Settings → Devices & Services → Add Integration → Thermostaten Manager**.
+6. Add the integration via Home Assistant UI: **Settings → Devices & Services → Add Integration → Thermostat Manager**.
 
 ## Installation (manual)
 
 1. Copy `custom_components/toda_thermostat_manager` to your Home Assistant config directory:
    - `<config>/custom_components/toda_thermostat_manager`
 2. Restart Home Assistant.
-3. Add the integration via Home Assistant UI: **Settings → Devices & Services → Add Integration → Thermostaten Manager**.
+3. Add the integration via Home Assistant UI: **Settings → Devices & Services → Add Integration → Thermostat Manager**.
 
-## Dashboard setup (install button)
+## Dashboard setup
 
-After adding the integration, one extra entity appears:
+The dashboard is installed **automatically when you save the integration's setup form** — there is no separate button or Developer Tools step.
 
-- `button.toda_install_dashboard` (“Installeer ToDa dashboard”, category: Configuration).
+When you add the integration, the form asks for five settings. Dashboard, view and navigation are **click lists** filled from your existing dashboards, so you do not have to type paths:
 
-When you add the integration, the config flow asks for five settings:
-
-- **beheer_view** — the existing view that receives the *Beheer climate Entiteiten* card, written as `<dashboard>/<view>` (e.g. `toda-overview/tijdelijk`; use `lovelace/...` for the default dashboard). Both the dashboard and the view must already exist.
-- **hidden_dashboard** — the dashboard that receives the hidden `ToDa` subview. It may be a different dashboard from `beheer_view`; leave it empty to use the same one.
+- **beheer_view** — pick an existing `dashboard / view`; that view receives the *Beheer climate Entiteiten* card. Only storage-mode dashboards and their existing views are offered.
+- **hidden_dashboard** — *Zelfde als beheer-view*, or pick another dashboard for the hidden `ToDa` subview.
 - **hidden_view** — path of the hidden subview; defaults to `ToDa`.
 - **hidden_view_title** — title of the hidden subview; defaults to `ToDa`.
-- **navigation_path** — where a click on a climate entity navigates to (e.g. `/kiosk-nw`). Leave empty to use the configured hidden `ToDa` subview.
+- **navigation_path** — *Geen (verborgen ToDa-view)*, or pick a dashboard to navigate to when a climate entity is clicked (e.g. `/kiosk-nw`).
 
-You can change these later via **Settings → Devices & Services → Thermostaten Manager → Configure**.
+You can change these later via **Settings → Devices & Services → Thermostat Manager → Configure**. Saving the form re-applies the dashboard.
 
-Pressing `button.toda_install_dashboard`:
+On save, the integration:
 
 - reads the packaged card YAML in `custom_components/toda_thermostat_manager/cards/` (kept separate from the Python code),
 - substitutes the configured paths into card references — the **Sluiten** button in the hidden view navigates back to the chosen beheer view,
 - appends the *Beheer climate Entiteiten* card to the chosen view,
 - creates a `subview: true` view with the remaining cards in the chosen hidden dashboard,
-- writes the dashboard(s) via Home Assistant's lovelace API (it does not edit `.storage` files directly),
-- hides the install button afterwards. If the install fails, the button stays visible and a persistent notification explains why, so you can press it again.
+- writes the dashboard(s) via Home Assistant's Lovelace API (it does not edit `.storage` files directly),
+- shows a persistent notification with the result.
 
 Notes:
 
-- The packaged cards require these five HACS frontend cards/card-mods. Install them **before** pressing the install button:
+- These five frontend cards are **required for ToDa to work** — the packaged cards will not render without them. Install them **before** saving the form:
 
   | Card | HACS repository |
   |---|---|
@@ -86,9 +84,10 @@ Notes:
   | layout-card | `thomasloven/lovelace-layout-card` |
   | card-mod | `thomasloven/lovelace-card-mod` |
 
-- The install button first checks the JS resources registered under **Settings → Dashboards → Resources**. If any card is missing, it writes nothing to the dashboard and shows a persistent notification with a direct “open in HACS” link for each missing card (category `plugin`). Install those, refresh the browser, then press the button again.
+- The install first checks the JS resources registered under **Settings → Dashboards → Resources**. If any card is missing, it writes nothing and shows a persistent notification with a direct “open in Marketplace” link for each missing card. Install those, refresh the browser, then save the form again (via **Configure**).
 - The integration runs on **storage-mode dashboards** only (not YAML-mode dashboards).
 - Clicking a climate entity in the beheer card fires `toda_thermostat_manager_entity_selected` with `entity_id`, `dashboard`, `view`, `hidden_dashboard`, `hidden_view` and `navigation_path`. The beheer card contains a small invisible listener that subscribes to that event and navigates immediately to `navigation_path` (or, when empty, to the configured hidden subview). No browser_mod dependency is used.
+- A manual retry entity `button.installeer_toda_dashboard` (“Installeer ToDa dashboard”, category: Configuration) remains available if you later change a dashboard by hand and want to re-apply the packaged cards.
 
 ## Standalone use (no HEO)
 

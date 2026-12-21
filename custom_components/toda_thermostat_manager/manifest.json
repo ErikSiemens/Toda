@@ -1,12 +1,10 @@
 {
   "domain": "toda_thermostat_manager",
-  "name": "Thermostaten Manager",
-  "version": "1.0.0",
+  "name": "Thermostat Manager",
+  "version": "1.1.0",
   "config_flow": true,
   "documentation": "https://github.com/ErikSiemens/ToDa",
   "issue_tracker": "https://github.com/ErikSiemens/ToDa/issues",
   "requirements": [],
-  "codeowners": ["@ErikSiemens"],
-  "logo": "logo_toda.png",
-  "icon": "logo_toda.png"
+  "codeowners": ["@ErikSiemens"]
 }
