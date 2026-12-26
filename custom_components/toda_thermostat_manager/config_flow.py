@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import probatio
+import voluptuous as vol
 
 from homeassistant import config_entries, data_entry_flow
 from homeassistant.core import HomeAssistant, callback
@@ -70,7 +70,7 @@ def _add_current(options: list[dict[str, str]], current: str) -> None:
 
 async def _form_schema(
     hass: HomeAssistant, values: dict | None = None
-) -> probatio.Schema:
+) -> vol.Schema:
     """Build the form with the two required choices and conditional advanced fields."""
     values = {**DEFAULTS, **(values or {})}
     choices = await _async_lovelace_choices(hass)
@@ -113,7 +113,7 @@ async def _form_schema(
 
     visible_advanced = {"field": "show_advanced_options", "value": True}
 
-    return probatio.Schema(
+    return vol.Schema(
         {
             data_entry_flow.Required("beheer_view", default=beheer_default): _select(
                 beheer_options

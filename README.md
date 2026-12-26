@@ -29,7 +29,7 @@ A Home Assistant custom integration for managing thermostat (`climate.*`) schedu
 **Before the first HACS install, create a release on GitHub:**
 
 1. On the GitHub repo page, go to **Releases** → **Create a new release**.
-2. Tag: `v1.2.0`, title e.g. `v1.2.0`.
+2. Tag: `v1.2.1`, title e.g. `v1.2.1`.
 3. Publish the release. (Newer HACS versions expect a release rather than only the default branch; without it the install may fail.)
 4. If you publish a newer version later, bump `version` in `manifest.json` and create a matching release tag.
 
@@ -38,7 +38,7 @@ A Home Assistant custom integration for managing thermostat (`climate.*`) schedu
 1. In **Settings → Marketplace** (HACS in older versions), open the menu (⋮) → **Custom repositories**.
 2. Add repository: `https://github.com/ErikSiemens/ToDa`
 3. Category: **Integration**.
-4. Install **Thermostat Manager** (select the `v1.2.0` release if asked).
+4. Install **Thermostat Manager** (select the `v1.2.1` release if asked).
 5. Restart Home Assistant.
 6. Add the integration via Home Assistant UI: **Settings → Devices & Services → Add Integration → Thermostat Manager**.
 
