@@ -6,7 +6,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant import config_entries, data_entry_flow
+from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
@@ -111,33 +111,25 @@ async def _form_schema(
             )
         )
 
-    visible_advanced = {"field": "show_advanced_options", "value": True}
-
     return vol.Schema(
         {
-            data_entry_flow.Required("beheer_view", default=beheer_default): _select(
+            vol.Required("beheer_view", default=beheer_default): _select(
                 beheer_options
             ),
-            data_entry_flow.Optional(
+            vol.Optional(
                 "hidden_dashboard", default=dashboard_default
             ): _select(dashboard_options),
-            data_entry_flow.Optional(
-                "show_advanced_options", default=False
-            ): selector.BooleanSelector(),
-            data_entry_flow.Optional(
+            vol.Optional(
                 "hidden_view",
                 default=(values.get("hidden_view") or "ToDa").strip() or "ToDa",
-                visible=visible_advanced,
             ): selector.TextSelector(),
-            data_entry_flow.Optional(
+            vol.Optional(
                 "hidden_view_title",
                 default=(values.get("hidden_view_title") or "ToDa").strip() or "ToDa",
-                visible=visible_advanced,
             ): selector.TextSelector(),
-            data_entry_flow.Optional(
+            vol.Optional(
                 "navigation_path",
                 default=navigation_default,
-                visible=visible_advanced,
             ): _select(navigation_options),
         }
     )
