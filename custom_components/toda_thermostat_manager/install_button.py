@@ -24,7 +24,7 @@ class InstallDashboardButton(ButtonEntity):
     """Re-apply the ToDa dashboard cards and then hide this button."""
 
     _attr_has_entity_name = True
-    _attr_name = "Installeer ToDa dashboard"
+    _attr_name = "Install ToDa dashboard"
     _attr_icon = "mdi:view-dashboard-outline"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -36,7 +36,8 @@ class InstallDashboardButton(ButtonEntity):
     async def async_press(self) -> None:
         """Install dashboard and hide this button on success."""
         data = {**(self.entry.data or {}), **(self.entry.options or {})}
-        if not await async_try_install_dashboard(self.hass, data):
+        result = await async_try_install_dashboard(self.hass, data)
+        if not result.get("ok"):
             return
 
         try:

@@ -172,7 +172,7 @@ def register_blockdt_services(
     hass: HomeAssistant,
     data: dict,
 ):
-    _LOGGER.error("BLOCKDT register_blockdt_services AANGEROEPEN")
+    _LOGGER.error("BLOCKDT register_blockdt_services CALLED")
 
     blockdt = BlockDT(hass)
     data["blockdt"] = blockdt

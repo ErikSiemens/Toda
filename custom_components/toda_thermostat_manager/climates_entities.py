@@ -56,7 +56,7 @@ def _active_climates_for_schedule(hass: HomeAssistant, schedule: dict) -> list[s
         by_mode = schedule.get("active_climates_by_mode", {}) or {}
         mode_state = hass.states.get("input_select.toda_schedule_modes")
         mode = mode_state.state if mode_state else None
-        if mode in ("unknown", "unavailable", "", "➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen", "kies"):
+        if mode in ("unknown", "unavailable", "", "➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate", "Choose"):
             mode = None
         mapping = by_mode.get(mode, {}) if mode else {}
     out: list[str] = []

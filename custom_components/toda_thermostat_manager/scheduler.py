@@ -19,7 +19,7 @@ ACTIVE_INPUT_BOOLEAN = "input_boolean.toda_actief"
 SELECTED_CLIMATES_SENSOR = "sensor.toda_selected_climates"
 MODE_SELECT = "input_select.toda_schedule_modes"
 GATE_DEFAULT_ENTITY = "binary_sensor.heo_write_allowed"
-ACTION_OPTIONS = {"➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen", "kies"}
+ACTION_OPTIONS = {"➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate", "Choose"}
 OFF_OVERRIDE_HOURS = 4
 
 
@@ -224,20 +224,20 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
     async def _async_climate_write(entity_id: str, *, service: str, data: dict, active_map: dict | None = None, reason: str = "") -> bool:
         """Enige plek waar ToDa naar het climate-domein schrijft. Return True als uitgevoerd."""
         if not _toda_selected_climates(hass, active_map=active_map):
-            _LOGGER.debug("Scheduler: climate.%s geblokkeerd (ToDa niet actief of geen selectie)", service)
+            _LOGGER.debug("Scheduler: climate.%s blocked (ToDa not active or no selection)", service)
             return False
 
         if _gate_on():
             allowed, greason = _gate_allows(entity_id)
             if allowed:
                 if greason.startswith("missing:") or greason.startswith("unknown:") or greason.startswith("unavailable:"):
-                    _LOGGER.warning("HEO gate ontbreekt/onbekend (%s); fail-safe allow voor %s", greason, entity_id)
+                    _LOGGER.warning("HEO gate missing/unknown (%s); fail-safe allow for %s", greason, entity_id)
                     _publish_gate("allow-unknown", greason, entity_id)
                 else:
                     _publish_gate("allow", greason, entity_id)
             else:
                 gate_state["skipped_total"] = gate_state.get("skipped_total", 0) + 1
-                _LOGGER.info("HEO gate blokkeert %s (reden=%s)", entity_id, greason)
+                _LOGGER.info("HEO gate blocks %s (reason=%s)", entity_id, greason)
                 _publish_gate("blocked", greason, entity_id)
                 return False
 
@@ -257,7 +257,7 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
         if min_t is not None:
             return await _async_climate_write(entity_id, service="set_temperature", data={"temperature": min_t}, active_map=active_map, reason=reason + ":min_temp")
         # geen min_temp bekend: probeer toch turn_off (sommige integraties accepteren dit)
-        _LOGGER.warning("Scheduler: %s heeft geen hvac 'off' en geen min_temp; probeer turn_off", entity_id)
+        _LOGGER.warning("Scheduler: %s has no hvac 'off' and no min_temp; trying turn_off", entity_id)
         return await _async_climate_write(entity_id, service="turn_off", data={}, active_map=active_map, reason=reason + ":fallback")
 
     def _cancel_off_timer(entity_id: str) -> None:
@@ -283,8 +283,8 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
             "persistent_notification",
             "create",
             {
-                "title": "ToDa: off-stand hersteld",
-                "message": f"{name} was gewijzigd tijdens 'off'-mode en is na {OFF_OVERRIDE_HOURS} uur automatisch teruggezet naar de off-stand.",
+                "title": "ToDa: off state restored",
+                "message": f"{name} was changed during 'off' mode and was automatically restored to the off state after {OFF_OVERRIDE_HOURS} hours.",
                 "notification_id": f"toda_off_restore_{entity_id.replace('.', '_')}",
             },
             blocking=False,
@@ -315,7 +315,7 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
                 await _notify_off_restored(entity_id)
 
         rt.setdefault("off_override_unsub", {})[entity_id] = async_call_later(hass, OFF_OVERRIDE_HOURS * 3600, _fire)
-        _LOGGER.info("ToDa off-override timer gezet voor %s (+%su)", entity_id, OFF_OVERRIDE_HOURS)
+        _LOGGER.info("ToDa off-override timer set for %s (+%su)", entity_id, OFF_OVERRIDE_HOURS)
 
     async def _handle_climate_state_change(event):
         entity_id = event.data.get("entity_id")
@@ -342,7 +342,7 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
         if _matches_off_target(new_state):
             _cancel_off_timer(entity_id)
             return
-        _LOGGER.info("ToDa: off-override gedetecteerd op %s; timer reset (%su)", entity_id, OFF_OVERRIDE_HOURS)
+        _LOGGER.info("ToDa: off-override detected on %s; timer reset (%su)", entity_id, OFF_OVERRIDE_HOURS)
         _schedule_off_restore(entity_id)
 
     async def _run_scheduler(_now=None, *, force: bool = False):
@@ -350,18 +350,18 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
         if not _gate_on():
             _publish_gate("disabled")
         if not hass.states.is_state(ACTIVE_INPUT_BOOLEAN, "on"):
-            _LOGGER.debug("Scheduler: tick overgeslagen (ToDa niet actief)")
+            _LOGGER.debug("Scheduler: tick skipped (ToDa not active)")
             return
 
         stored = await store.async_load()
         if not stored:
-            _LOGGER.warning("Scheduler: geen data gevonden in store")
+            _LOGGER.warning("Scheduler: no data found in store")
             return
 
         active_key = stored.get("active_climate_schedule")
         schedules = stored.get("climate_schedules", {})
         if active_key not in schedules:
-            _LOGGER.warning("Scheduler: geen actieve schedule (%s) gevonden", active_key)
+            _LOGGER.warning("Scheduler: no active schedule (%s) found", active_key)
             return
 
         root = schedules[active_key]
@@ -395,7 +395,7 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
 
         # MANUAL: nooit sturen
         if mode == "manual":
-            _LOGGER.debug("Scheduler: manual mode, geen writes")
+            _LOGGER.debug("Scheduler: manual mode, no writes")
             return
 
         now_time = _now_hhmm()
@@ -537,5 +537,5 @@ async def async_start_scheduler(hass: HomeAssistant) -> None:
     async_track_state_change_event(hass, [MODE_SELECT], _handle_mode_change)
 
     delay = _seconds_to_next_quarter()
-    _LOGGER.info("Scheduler start over %s seconden (volgend kwartier)", delay)
+    _LOGGER.info("Scheduler starts in %s seconds (next quarter hour)", delay)
     async_call_later(hass, delay, _schedule_next_tick)

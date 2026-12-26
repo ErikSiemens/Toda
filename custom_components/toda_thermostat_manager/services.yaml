@@ -124,6 +124,23 @@ set_edit_mode:
       selector:
         text:
 
+duplicate_schedule_mode:
+  name: Duplicate schedule mode
+  description: Dupliceer een bestaande schedule-mode inclusief alle climate-schema's en actieve climates naar een nieuwe naam.
+  fields:
+    source_name:
+      name: Source mode
+      description: Naam van de te dupliceren schedule-mode.
+      required: true
+      selector:
+        text:
+    new_name:
+      name: New name
+      description: Naam van de nieuwe schedule-mode.
+      required: true
+      selector:
+        text:
+
 set_heo_koppeling:
   name: Set HEO koppeling
   description: Zet de HEO-koppeling (handshake) aan of uit. Default uit = standalone.

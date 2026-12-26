@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
+import aiohttp
 import yaml
 
-from homeassistant.components import persistent_notification
+from homeassistant.components import frontend, persistent_notification
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import beheer_view_from_config
 
@@ -26,14 +28,57 @@ CARDS_DIR = Path(__file__).parent / "cards"
 BEHEER_CARD_FILE = CARDS_DIR / "beheer_entiteiten.yaml"
 OVERIGE_CARDS_FILE = CARDS_DIR / "overige_cards.yaml"
 
-# Frontend cards used by the packaged dashboard cards. Each entry is
-# (resource filename fragment, display name, HACS owner/repository).
-REQUIRED_FRONTEND_CARDS = (
-    ("mushroom.js", "Mushroom", "piitaya/lovelace-mushroom"),
-    ("auto-entities.js", "auto-entities", "thomasloven/lovelace-auto-entities"),
-    ("button-card.js", "button-card", "custom-cards/button-card"),
-    ("layout-card.js", "layout-card", "thomasloven/lovelace-layout-card"),
-    ("card-mod.js", "card-mod", "thomasloven/lovelace-card-mod"),
+
+class FrontendCard(NamedTuple):
+    """A required Lovelace card and its pinned official JS download."""
+
+    filename: str
+    name: str
+    repository: str
+    url: str
+    version: str
+
+
+# Frontend cards used by the packaged dashboard cards. The installer downloads
+# any missing JS from these pinned official releases into <config>/www/community
+# and registers it as a Lovelace resource — no external links or Marketplace
+# detours for the user.
+REQUIRED_FRONTEND_CARDS: tuple[FrontendCard, ...] = (
+    FrontendCard(
+        "mushroom.js",
+        "Mushroom",
+        "piitaya/lovelace-mushroom",
+        "https://github.com/piitaya/lovelace-mushroom/releases/download/v5.5.1/mushroom.js",
+        "v5.5.1",
+    ),
+    FrontendCard(
+        "auto-entities.js",
+        "auto-entities",
+        "thomasloven/lovelace-auto-entities",
+        "https://raw.githubusercontent.com/thomasloven/lovelace-auto-entities/v1.16.1/auto-entities.js",
+        "v1.16.1",
+    ),
+    FrontendCard(
+        "button-card.js",
+        "button-card",
+        "custom-cards/button-card",
+        "https://github.com/custom-cards/button-card/releases/download/v7.1.1/button-card.js",
+        "v7.1.1",
+    ),
+    FrontendCard(
+        "layout-card.js",
+        "layout-card",
+        "thomasloven/lovelace-layout-card",
+        "https://raw.githubusercontent.com/thomasloven/lovelace-layout-card/v2.4.7/layout-card.js",
+        "v2.4.7",
+    ),
+    FrontendCard(
+        "card-mod.js",
+        "card-mod",
+        "thomasloven/lovelace-card-mod",
+        "https://raw.githubusercontent.com/thomasloven/lovelace-card-mod/v4.2.1/card-mod.js",
+        "v4.2.1",
+    ),
 )
 
 NOTIFICATION_ID = "toda_install_dashboard"
@@ -58,6 +103,37 @@ def _view_url_path(dashboard_url_path: str, view_path: str) -> str:
     return f"{_dashboard_base(dashboard_url_path)}/{view_path}"
 
 
+def _is_beheer_card(card: Any) -> bool:
+    """Identify any version of the packaged ToDa beheer card by its title.
+
+    An exact JSON match fails after an upgrade that changes the card (for
+    example when a new action block is added), leaving two copies in the view.
+    """
+    if not isinstance(card, dict) or not isinstance(card.get("cards"), list):
+        return False
+    for child in card["cards"]:
+        if isinstance(child, dict) and child.get("type") == "markdown":
+            if "Beheer Climate Entiteiten" in str(child.get("content") or ""):
+                return True
+    return False
+
+
+def _place_beheer_card(cards: list, beheer_card: dict) -> list:
+    """Replace any earlier version of the beheer card with exactly one copy."""
+    result: list[Any] = []
+    placed = False
+    for card in cards:
+        if _is_beheer_card(card):
+            if not placed:
+                result.append(beheer_card)
+                placed = True
+            continue
+        result.append(card)
+    if not placed:
+        result.append(beheer_card)
+    return result
+
+
 async def async_install_dashboard(
     hass: HomeAssistant,
     *,
@@ -67,9 +143,11 @@ async def async_install_dashboard(
     hidden_view_path: str,
     hidden_view_title: str,
 ) -> None:
-    """Add the beheer card to a view and create a hidden subview for the rest.
+    """Add the beheer card to a view and create the ToDa view for the rest.
 
-    The hidden subview may live in a different dashboard than the beheer view.
+    Sections views receive the card in their first section; other views use
+    their cards list. The ToDa view is a normal, visible tab and may live in a
+    different dashboard than the beheer view.
     """
     lovelace_data = hass.data.get("lovelace")
     if lovelace_data is None:
@@ -130,18 +208,36 @@ async def async_install_dashboard(
         )
 
     target = dict(views_beheer[target_idx])
-    target_cards = list(target.get("cards") or [])
-    # Idempotent: a second button press must not append a duplicate card.
-    if beheer_card not in target_cards:
-        target_cards.append(beheer_card)
-    target["cards"] = target_cards
+    if target.get("type") == "sections" or isinstance(target.get("sections"), list):
+        # Sections views ignore "cards"; the beheer card must live in a section.
+        # Remove a stale copy that an older installer left in "cards".
+        target["cards"] = [
+            card
+            for card in (target.get("cards") or [])
+            if not _is_beheer_card(card)
+        ]
+        sections = [
+            dict(section)
+            for section in (target.get("sections") or [])
+            if isinstance(section, dict)
+        ]
+        if not sections:
+            sections = [{"type": "grid", "cards": []}]
+        first = dict(sections[0])
+        first["cards"] = _place_beheer_card(
+            list(first.get("cards") or []), beheer_card
+        )
+        sections[0] = first
+        target["sections"] = sections
+    else:
+        target["cards"] = _place_beheer_card(
+            list(target.get("cards") or []), beheer_card
+        )
     views_beheer[target_idx] = target
 
-    subview = {
+    toda_view = {
         "title": hidden_view_title,
         "path": hidden_view_path,
-        "subview": True,
-        "back_path": beheer_view_url,
         "cards": overige_cards,
     }
     sub_idx = None
@@ -150,9 +246,9 @@ async def async_install_dashboard(
             sub_idx = idx
             break
     if sub_idx is None:
-        views_hidden.append(subview)
+        views_hidden.append(toda_view)
     else:
-        views_hidden[sub_idx] = subview
+        views_hidden[sub_idx] = toda_view
 
     config_beheer["views"] = views_beheer
     config_hidden["views"] = views_hidden
@@ -162,7 +258,7 @@ async def async_install_dashboard(
         await hidden_dashboard.async_save(config_hidden)
 
     _LOGGER.info(
-        "ToDa dashboard installed: beheer=%s/%s hidden=%s/%s",
+        "ToDa dashboard installed: management=%s/%s hidden=%s/%s",
         dashboard_url_path,
         target_view_path,
         hidden_dashboard_url_path,
@@ -170,21 +266,108 @@ async def async_install_dashboard(
     )
 
 
-def missing_frontend_cards(hass: HomeAssistant) -> list[tuple[str, str, str]]:
-    """Return required cards whose JS resource is not registered in Lovelace."""
-    lovelace_data = hass.data.get("lovelace")
-    resources = getattr(lovelace_data, "resources", None)
-    items = resources.async_items() if resources is not None else []
-    urls = " ".join(str(item.get("url") or "") for item in items).lower()
-    return [card for card in REQUIRED_FRONTEND_CARDS if card[0] not in urls]
+async def _async_registered_resource_urls(hass: HomeAssistant) -> list[str]:
+    """Return URLs from Lovelace resources and frontend.extra_module_url."""
+    resources = getattr(hass.data.get("lovelace"), "resources", None)
+    urls: list[str] = []
+    if resources is not None:
+        await resources.async_get_info()
+        urls.extend(
+            str(item.get("url") or "") for item in (resources.async_items() or [])
+        )
+    extra_modules = hass.data.get(frontend.DATA_EXTRA_MODULE_URL)
+    if extra_modules is not None:
+        urls.extend(str(url) for url in (getattr(extra_modules, "urls", None) or []))
+    return urls
 
 
-async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> bool:
+async def async_missing_frontend_cards(hass: HomeAssistant) -> list[FrontendCard]:
+    """Return required cards whose JS is not loaded by Lovelace or frontend."""
+    combined = " ".join(await _async_registered_resource_urls(hass)).lower()
+    return [card for card in REQUIRED_FRONTEND_CARDS if card.filename not in combined]
+
+
+def _write_card_file(path: Path, content: bytes) -> None:
+    """Write a downloaded card JS atomically inside <config>/www/community."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".toda_tmp")
+    tmp.write_bytes(content)
+    tmp.replace(path)
+
+
+def _card_resource_url(card: FrontendCard) -> str:
+    folder = card.repository.split("/", 1)[1]
+    return f"/local/community/{folder}/{card.filename}?v={card.version}"
+
+
+async def async_ensure_frontend_cards(hass: HomeAssistant) -> list[str]:
+    """Download and register any missing required cards; return unresolved names."""
+    missing = await async_missing_frontend_cards(hass)
+    if not missing:
+        return []
+
+    resources = getattr(hass.data.get("lovelace"), "resources", None)
+    can_register = resources is not None and hasattr(resources, "async_create_item")
+    session = async_get_clientsession(hass)
+    failed: list[str] = []
+
+    for card in missing:
+        try:
+            async with session.get(
+                card.url, timeout=aiohttp.ClientTimeout(total=45)
+            ) as response:
+                response.raise_for_status()
+                content = await response.read()
+            if len(content) < 1000 or content.lstrip()[:15].lower().startswith(
+                (b"<!doctype", b"<html")
+            ):
+                raise ValueError("downloaded content is not a JavaScript bundle")
+            target = Path(
+                hass.config.path(
+                    "www", "community", card.repository.split("/", 1)[1], card.filename
+                )
+            )
+            await hass.async_add_executor_job(_write_card_file, target, content)
+            if not can_register:
+                raise HomeAssistantError("Lovelace resources are in YAML mode")
+            url = _card_resource_url(card)
+            if url not in await _async_registered_resource_urls(hass):
+                await resources.async_create_item({"res_type": "module", "url": url})
+            _LOGGER.info("ToDa installed frontend card %s (%s)", card.name, url)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("ToDa failed to install frontend card %s", card.name)
+            failed.append(card.name)
+
+    still_missing = await async_missing_frontend_cards(hass)
+    return sorted({*(card.name for card in still_missing), *failed})
+
+
+def _card_install_failed_message(names: list[str]) -> tuple[str, str]:
+    """Return (human message, notification markdown) when auto-install failed."""
+    joined = ", ".join(names)
+    message = (
+        f"Could not install required frontend cards: {joined}. "
+        "Check the Home Assistant internet connection and submit again."
+    )
+    notification = (
+        "ToDa dashboard install failed: could not install these required frontend "
+        f"cards: {joined}.\n\nCheck the Home Assistant internet connection, then "
+        "hard refresh the screen (PC: Ctrl+F5) and submit the ToDa configuration "
+        "again (Configure → Submit).\n\n"
+    )
+    return message, notification
+
+
+async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> dict:
     """Install the packaged cards from config data and report via notification.
 
     Shared by the config flow/options flow (automatic install) and the manual
-    install button. Returns True only when the dashboard write succeeded.
+    install button. Returns {"ok": True} on success, otherwise
+    {"ok": False, "reason": "...", "message": "...", "missing": [...]}.
     """
+    from .helper_entities import async_ensure_helpers
+
+    await async_ensure_helpers(hass)
     dashboard, view = beheer_view_from_config(data)
     hidden_dashboard = (data.get("hidden_dashboard") or "").strip() or dashboard
     hidden_view = (data.get("hidden_view") or "").strip() or "ToDa"
@@ -192,43 +375,36 @@ async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> bool:
 
     if not dashboard or not view:
         _LOGGER.error(
-            "ToDa dashboard install: invalid beheer_view %r", data.get("beheer_view")
+            "ToDa dashboard install: invalid management view %r", data.get("beheer_view")
         )
+        message = "ToDa dashboard install failed: select an existing management dashboard/view."
         persistent_notification.async_create(
             hass,
-            "ToDa dashboard install mislukt: kies bij Beheer view een bestaande "
-            "dashboard/view uit de lijst.",
+            message,
             title="ToDa",
             notification_id=NOTIFICATION_ID,
         )
-        return False
+        return {"ok": False, "reason": "invalid_beheer_view", "message": message}
 
-    missing = missing_frontend_cards(hass)
-    if missing:
-        lines = []
-        for _filename, name, repository in missing:
-            owner, repo = repository.split("/", 1)
-            link = (
-                "https://my.home-assistant.io/redirect/marketplace_repository/"
-                f"?owner={owner}&repository={repo}"
-            )
-            lines.append(f"- [{name}]({link})")
+    unresolved = await async_ensure_frontend_cards(hass)
+    if unresolved:
+        message, notification = _card_install_failed_message(unresolved)
         _LOGGER.warning(
-            "ToDa dashboard install skipped, missing frontend cards: %s",
-            ", ".join(name for _f, name, _r in missing),
+            "ToDa dashboard install skipped, frontend cards could not be installed: %s",
+            ", ".join(unresolved),
         )
         persistent_notification.async_create(
             hass,
-            "ToDa dashboard niet geïnstalleerd: deze cards ontbreken en zijn "
-            "nodig voor een goede werking van ToDa:\n\n"
-            + "\n".join(lines)
-            + "\n\nKlik op een card om hem in Marketplace te openen en klik op "
-            "Installeren. Installeer alle ontbrekende cards, vernieuw daarna de "
-            "browser en sla de ToDa-configuratie opnieuw op (Configure → Opslaan).",
+            notification,
             title="ToDa",
             notification_id=NOTIFICATION_ID,
         )
-        return False
+        return {
+            "ok": False,
+            "reason": "card_install_failed",
+            "message": message,
+            "missing": unresolved,
+        }
 
     try:
         await async_install_dashboard(
@@ -241,21 +417,22 @@ async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> bool:
         )
     except Exception:  # noqa: BLE001
         _LOGGER.exception("ToDa dashboard install failed")
+        message = "ToDa dashboard install failed. Check the logs for details, then save the configuration again to retry."
         persistent_notification.async_create(
             hass,
-            "ToDa dashboard install mislukt. Controleer de logs voor details. "
-            "Sla de configuratie opnieuw op om het te herhalen.",
+            message,
             title="ToDa",
             notification_id=NOTIFICATION_ID,
         )
-        return False
+        return {"ok": False, "reason": "install_failed", "message": message}
 
     persistent_notification.async_create(
         hass,
-        f"ToDa dashboard geïnstalleerd: beheer '{dashboard}/{view}', "
-        f"verborgen view '{hidden_dashboard}/{hidden_view}'.",
+        f"ToDa dashboard installed: management '{dashboard}/{view}', "
+        f"ToDa tab '{hidden_dashboard}/{hidden_view}'. "
+        "Then hard refresh the screen (PC: Ctrl+F5).",
         title="ToDa",
         notification_id=NOTIFICATION_ID,
     )
-    return True
+    return {"ok": True}
 

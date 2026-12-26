@@ -81,7 +81,7 @@ def register_selector_services(
     - mag NIET states ophalen
     """
 
-    ACTION_OPTIONS = {"➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen", "kies"}
+    ACTION_OPTIONS = {"➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate", "Choose"}
 
     def _current_mode() -> str | None:
         ui = data.get("ui", {})

@@ -50,10 +50,10 @@ AUTOSAVE_INTERVAL = timedelta(minutes=10)
 
 RUNTIME_MODE_SELECT = "input_select.toda_schedule_modes"
 BEWERKMODUS_SENSOR = "sensor.toda_bewerkmodus"
-ACTION_OPTIONS = ["➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen"]
+ACTION_OPTIONS = ["➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate"]
 PROTECTED_MODES = {"manual", "off", "vacation"}
 HEO_GATE_DEFAULT_ENTITY = "binary_sensor.heo_write_allowed"
-MODE_NOISE = {"kies", "unknown", "unavailable", ""}
+MODE_NOISE = {"Choose", "unknown", "unavailable", ""}
 
 # -------------------------------------------------
 # LOGGER
@@ -76,6 +76,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     hass.data[DOMAIN].setdefault(entry.entry_id, {})
     data = hass.data[DOMAIN][entry.entry_id]
 #    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    from .helper_entities import async_ensure_helpers
+
+    await async_ensure_helpers(hass)
 
     # -------------------------------------------------
     # UI STATE (VUILE DATA)
@@ -220,7 +224,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
                 "runtime_mode": _runtime_mode(),
                 "edit_mode": _edit_mode(),
                 "schedule_modes": list(data.get("schedule_modes", [])),
-                "friendly_name": "ToDa Bewerkmodus",
+                "friendly_name": "ToDa Edit Mode",
             },
         )
 
@@ -586,7 +590,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         for mode in modes:
             root["modes"][mode] = {"active_climates": {}, "climates": {}}
         _LOGGER.warning(
-            "ToDa: store gemigreerd naar per_mode_v1 (runtime=%s, modes=%s)",
+            "ToDa: store migrated to per_mode_v1 (runtime=%s, modes=%s)",
             runtime,
             modes,
         )
@@ -1362,9 +1366,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     # -------------------------------------------------
     # BLOCKDT WIRING
     # -------------------------------------------------
-    _LOGGER.error("BLOCKDT WIRING BEREIKT")
+    _LOGGER.error("BLOCKDT WIRING REACHED")
     
-    _LOGGER.error("BLOCKDT WIRING BEREIKT")
+    _LOGGER.error("BLOCKDT WIRING REACHED")
     
     blockdt_instance = blockdt.register_blockdt_services(
         hass,
@@ -1481,13 +1485,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
             return
         if name in options or name in PROTECTED_MODES or name in ACTION_OPTIONS or name in MODE_NOISE:
             return
-        # insert before action options, keep actions at bottom
-        actions = [o for o in options if o in ACTION_OPTIONS]
-        rest = [o for o in options if o not in ACTION_OPTIONS]
-        for a in ACTION_OPTIONS:
-            if a not in actions:
-                actions.append(a)
-        options = rest + [name] + actions
+        # active runtime modes only; edit actions live in ACTION_SELECT
+        options = [o for o in options if o not in ACTION_OPTIONS] + [name]
         await hass.services.async_call(
             "input_select",
             "set_options",
@@ -1518,7 +1517,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
             await hass.services.async_call(
                 "persistent_notification",
                 "create",
-                {"title": "ToDa", "message": f"Kan '{name}' niet verwijderen."},
+                {"title": "ToDa", "message": f"Cannot remove '{name}'."},
                 blocking=False,
             )
             return
@@ -1569,7 +1568,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
             await hass.services.async_call(
                 "persistent_notification",
                 "create",
-                {"title": "ToDa", "message": f"Kan '{old_name}' niet hernoemen."},
+                {"title": "ToDa", "message": f"Cannot rename '{old_name}'."},
                 blocking=False,
             )
             return
@@ -1614,6 +1613,61 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         await _save_store()
         await _sync_rename_helper(options, preferred=new_name)
 
+    async def service_duplicate_schedule_mode(call):
+        entity_id = "input_select.toda_schedule_modes"
+        state = hass.states.get(entity_id)
+        if not state:
+            return
+        options = list(state.attributes.get("options") or [])
+        source = (call.data.get("source_name") or call.data.get("name") or "").strip()
+        new_name = (call.data.get("new_name") or "").strip()
+        blocked = PROTECTED_MODES | set(ACTION_OPTIONS) | MODE_NOISE
+
+        async def _duplicate_error(message):
+            await hass.services.async_call(
+                "persistent_notification",
+                "create",
+                {"title": "ToDa", "message": message},
+                blocking=False,
+            )
+
+        if not new_name:
+            await _duplicate_error("Enter a new name to duplicate.")
+            return
+        if not source or source in blocked or source not in options:
+            await _duplicate_error("Choose an existing schedule mode to duplicate.")
+            return
+        if new_name in blocked:
+            await _duplicate_error(f"'{new_name}' is not a valid new name.")
+            return
+        if new_name in options:
+            await _duplicate_error(
+                f"Schedule mode '{new_name}' already exists; choose another name "
+                "(existing modes are not overwritten)."
+            )
+            return
+        # active runtime modes only; edit actions live in ACTION_SELECT
+        options = [o for o in options if o not in ACTION_OPTIONS] + [new_name]
+        await hass.services.async_call(
+            "input_select",
+            "set_options",
+            {"entity_id": entity_id, "options": options},
+            blocking=True,
+        )
+        data["schedule_modes"] = [o for o in options if o not in ACTION_OPTIONS]
+        for _sch in data.get("climate_schedules", {}).values():
+            if not isinstance(_sch, dict):
+                continue
+            _modes = _sch.setdefault("modes", {})
+            src_pkg = _modes.get(source)
+            if not isinstance(src_pkg, dict):
+                src_pkg = {"active_climates": {}, "climates": {}}
+            _modes[new_name] = deepcopy(src_pkg)
+            _by = _sch.setdefault("active_climates_by_mode", {})
+            _by[new_name] = _modes[new_name].setdefault("active_climates", {})
+        await _save_store()
+        await _sync_rename_helper(options, preferred=new_name)
+
     def _discard_open_editors():
         sdt = data.get("scheduledt")
         if sdt is not None and getattr(sdt, "active", False):
@@ -1643,7 +1697,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         await _update_selected_sensor()
         _mark_dirty()
         await _save_store()
-        _LOGGER.info("ToDa HEO-koppeling %s", "aan" if enabled else "uit")
+        _LOGGER.info("ToDa HEO link %s", "on" if enabled else "off")
 
     async def service_set_heo_gate(call):
         if "enabled" in call.data:
@@ -1659,7 +1713,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         run_now = hass.data.get(DOMAIN, {}).get("run_scheduler_now")
         if run_now:
             await run_now()
-        _LOGGER.info("ToDa HEO-gate %s (entity=%s)", "aan" if ui.get("heo_gate") else "uit", ui.get("heo_gate_entity"))
+        _LOGGER.info("ToDa HEO gate %s (entity=%s)", "on" if ui.get("heo_gate") else "off", ui.get("heo_gate_entity"))
 
     async def service_set_edit_mode(call):
         mode = _clean_mode_name(call.data.get("mode"))
@@ -1674,6 +1728,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     hass.services.async_register(DOMAIN, "add_schedule_mode", service_add_schedule_mode)
     hass.services.async_register(DOMAIN, "remove_schedule_mode", service_remove_schedule_mode)
     hass.services.async_register(DOMAIN, "rename_schedule_mode", service_rename_schedule_mode)
+    hass.services.async_register(DOMAIN, "duplicate_schedule_mode", service_duplicate_schedule_mode)
     hass.services.async_register(DOMAIN, "set_bewerkmodus", service_set_bewerkmodus)
     hass.services.async_register(DOMAIN, "set_edit_mode", service_set_edit_mode)
     hass.services.async_register(DOMAIN, "set_heo_koppeling", service_set_heo_koppeling)
@@ -1691,18 +1746,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         # actie_2
         astate = hass.states.get(ACTION_SELECT)
         if astate:
-            want_a = ["kies", "Toevoegen", "Verwijderen", "Hernoemen"]
+            want_a = ["Choose", "➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate"]
             if list(astate.attributes.get("options") or []) != want_a:
                 await hass.services.async_call("input_select", "set_options", {"entity_id": ACTION_SELECT, "options": want_a}, blocking=True)
 
-        # main select: source of truth from store
+        # main select: active runtime modes only; actions live in ACTION_SELECT
         stored_modes = data.get("schedule_modes") or ["manual", "off", "schedule", "vacation", "away"]
         # ensure fixed modes exist and order-stable; keep custom modes; strip actions
         base = [m for m in stored_modes if m not in ACTION_OPTIONS]
         for fixed in ["manual", "off", "vacation"]:
             if fixed not in base:
                 base.insert(["manual", "off", "vacation"].index(fixed), fixed)
-        want_m = base + ACTION_OPTIONS
+        want_m = base
         prev_modes = data.get("schedule_modes")
         data["schedule_modes"] = base
         # ensure per-mode pakketjes exist (empty start, no copy)
@@ -1749,19 +1804,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
 
     async def _handle_main_select_change(event):
         new_state = event.data.get("new_state")
-        old_state = event.data.get("old_state")
         if not new_state:
             return
         val = new_state.state
-        # single pulldown behavior
-        if val in ["➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen"]:
-            mapping = {"➕ Toevoegen": "Toevoegen", "➖ Verwijderen": "Verwijderen", "✏️ Hernoemen": "Hernoemen"}
-            await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": mapping[val]}, blocking=True)
-            prev = old_state.state if old_state else "schedule"
-            bad = set(ACTION_OPTIONS) | {"unknown", "unavailable", "None", ""}
-            restore = prev if prev not in bad else "schedule"
-            await hass.services.async_call("input_select", "select_option", {"entity_id": MAIN_SELECT, "option": restore}, blocking=True)
-            return
         # runtime mode is automation-controlled: always persist the new selection
         runtime = _clean_mode_name(val)
         if runtime:
@@ -1788,7 +1833,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         name_state = hass.states.get(NAME_TEXT)
         name = name_state.state if name_state else ""
         await hass.services.async_call(DOMAIN, "add_schedule_mode", {"name": name}, blocking=True)
-        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "kies"}, blocking=True)
+        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "Choose"}, blocking=True)
         await _ensure_schedule_mode_options()
 
     async def _handle_remove_button(event):
@@ -1799,7 +1844,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         sel = hass.states.get(RENAME_SELECT)
         name = sel.state if sel else ""
         await hass.services.async_call(DOMAIN, "remove_schedule_mode", {"name": name}, blocking=True)
-        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "kies"}, blocking=True)
+        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "Choose"}, blocking=True)
         await _ensure_schedule_mode_options()
 
     async def _handle_rename_button(event):
@@ -1812,7 +1857,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
         old_name = old_sel.state if old_sel else ""
         new_name = new_name_state.state if new_name_state else ""
         await hass.services.async_call(DOMAIN, "rename_schedule_mode", {"old_name": old_name, "new_name": new_name}, blocking=True)
-        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "kies"}, blocking=True)
+        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "Choose"}, blocking=True)
+        await _ensure_schedule_mode_options()
+
+    async def _handle_duplicate_button(event):
+        new_state = event.data.get("new_state")
+        old_state = event.data.get("old_state")
+        if not new_state or not old_state or new_state.state == old_state.state:
+            return
+        src_sel = hass.states.get(RENAME_SELECT)
+        new_name_state = hass.states.get(NAME_TEXT)
+        source = src_sel.state if src_sel else ""
+        new_name = new_name_state.state if new_name_state else ""
+        await hass.services.async_call(
+            DOMAIN, "duplicate_schedule_mode",
+            {"source_name": source, "new_name": new_name},
+            blocking=True,
+        )
+        await hass.services.async_call("input_select", "select_option", {"entity_id": ACTION_SELECT, "option": "Choose"}, blocking=True)
         await _ensure_schedule_mode_options()
 
     entry.async_on_unload(hass.bus.async_listen("homeassistant_started", _schedule_modes_startup))
@@ -1820,6 +1882,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     entry.async_on_unload(async_track_state_change_event(hass, ["input_button.toda_add_schedule_mode"], _handle_add_button))
     entry.async_on_unload(async_track_state_change_event(hass, ["input_button.toda_remove_schedule_mode"], _handle_remove_button))
     entry.async_on_unload(async_track_state_change_event(hass, ["input_button.toda_rename_schedule_mode"], _handle_rename_button))
+    entry.async_on_unload(async_track_state_change_event(hass, ["input_button.toda_duplicate_schedule_mode"], _handle_duplicate_button))
     async def _handle_gate_entity_change(event):
         if not ui.get("heo_gate"):
             return

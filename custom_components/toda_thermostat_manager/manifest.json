@@ -1,10 +1,18 @@
 {
   "domain": "toda_thermostat_manager",
   "name": "Thermostat Manager",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "config_flow": true,
   "documentation": "https://github.com/ErikSiemens/ToDa",
   "issue_tracker": "https://github.com/ErikSiemens/ToDa/issues",
+  "dependencies": [
+    "input_boolean",
+    "input_button",
+    "input_select",
+    "input_text"
+  ],
   "requirements": [],
-  "codeowners": ["@ErikSiemens"]
+  "codeowners": [
+    "@ErikSiemens"
+  ]
 }

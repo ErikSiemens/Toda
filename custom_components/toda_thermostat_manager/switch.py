@@ -37,7 +37,7 @@ class _BaseTodaSwitch(SwitchEntity):
 
 
 class TodaBewerkmodusSwitch(_BaseTodaSwitch):
-    _attr_name = "ToDa Bewerkmodus"
+    _attr_name = "ToDa Edit Mode"
     _attr_unique_id = "toda_bewerkmodus"
     _attr_icon = "mdi:calendar-edit"
 
@@ -59,7 +59,7 @@ class TodaBewerkmodusSwitch(_BaseTodaSwitch):
 
 
 class TodaHeoKoppelingSwitch(_BaseTodaSwitch):
-    _attr_name = "ToDa HEO-koppeling"
+    _attr_name = "ToDa HEO Link"
     _attr_unique_id = "toda_heo_koppeling"
     _attr_icon = "mdi:handshake"
 

@@ -7,8 +7,22 @@
     {
       "entities": [
         {
-          "entity": "input_select.toda_schedule_modes_actie_2",
-          "name": "Toevoegen/verwijderen Schedule Mode"
+          "entity": "input_select.toda_schedule_modes",
+          "name": "Actief (runtime): schedule mode"
+        }
+      ],
+      "show_header_toggle": false,
+      "type": "entities"
+    },
+    {
+      "content": "**Bewerkmodus**\nZet de schakelaar aan om een andere schedule-mode te bewerken. De actieve runtime-mode blijft gewoon doorlopen.\n- **Actief (runtime):** {{ state_attr('sensor.toda_bewerkmodus', 'runtime_mode') }}\n- **Bewerken:** {{ state_attr('sensor.toda_bewerkmodus', 'edit_mode') }}",
+      "type": "markdown"
+    },
+    {
+      "entities": [
+        {
+          "entity": "switch.toda_bewerkmodus",
+          "name": "Bewerkmodus"
         }
       ],
       "show_header_toggle": false,
@@ -17,12 +31,41 @@
     {
       "entities": [
         {
-          "entity": "input_select.toda_schedule_modes",
-          "name": "Schedule mode"
+          "entity": "select.toda_bewerk_schedule_mode",
+          "name": "Bewerken: schedule mode"
         }
       ],
       "show_header_toggle": false,
-      "type": "entities"
+      "type": "entities",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        },
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "Choose"
+        }
+      ]
+    },
+    {
+      "entities": [
+        {
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "name": "Toevoegen/verwijderen Schedule Mode"
+        }
+      ],
+      "show_header_toggle": false,
+      "type": "entities",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        }
+      ]
     },
     {
       "cards": [
@@ -81,11 +124,8 @@
                 ]
               },
               "tap_action": {
-                "action": "call-service",
-                "service": "input_button.press",
-                "target": {
-                  "entity_id": "input_button.toda_add_schedule_mode"
-                }
+                "action": "javascript",
+                "javascript": "[[[ const id = 'input_text.toda_schedule_mode_naam_2'; const findNameInput = (node) => { for (const el of node.querySelectorAll('*')) { if (el.label === 'Naam' && typeof el.value === 'string') return el; if (el.shadowRoot) { const hit = findNameInput(el.shadowRoot); if (hit) return hit; } } return null; }; const field = findNameInput(document); const typed = field && field.value != null ? String(field.value).trim() : ''; const current = states[id] ? states[id].state : ''; (async () => { if (field && typed !== current) { await hass.callService('input_text', 'set_value', { entity_id: id, value: typed }); } await hass.callService('input_button', 'press', { entity_id: 'input_button.toda_add_schedule_mode' }); })(); return ''; ]]]"
               }
             },
             {
@@ -133,7 +173,7 @@
                   "entity_id": "input_select.toda_schedule_modes_actie_2"
                 },
                 "data": {
-                  "option": "kies"
+                  "option": "Choose"
                 }
               },
               "type": "custom:button-card"
@@ -146,8 +186,13 @@
       "visibility": [
         {
           "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        },
+        {
+          "condition": "state",
           "entity": "input_select.toda_schedule_modes_actie_2",
-          "state": "Toevoegen"
+          "state": "➕ Add"
         }
       ]
     },
@@ -260,7 +305,7 @@
                   "entity_id": "input_select.toda_schedule_modes_actie_2"
                 },
                 "data": {
-                  "option": "kies"
+                  "option": "Choose"
                 }
               },
               "type": "custom:button-card"
@@ -273,8 +318,293 @@
       "visibility": [
         {
           "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        },
+        {
+          "condition": "state",
           "entity": "input_select.toda_schedule_modes_actie_2",
-          "state": "Verwijderen"
+          "state": "➖ Remove"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "### Schedule mode dupliceren (en hernoemen)"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_select.toda_schedule_modes_rename",
+              "name": "Te dupliceren"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_text.toda_schedule_mode_naam_2",
+              "name": "Nieuwe naam"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "content": "*Gebruik een naam die nog niet bestaat; een bestaande schedule mode wordt niet overschreven.*",
+          "type": "markdown"
+        },
+        {
+          "cards": [
+            {
+              "type": "custom:button-card",
+              "icon": "mdi:content-copy",
+              "name": "Dupliceren",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#1976D2"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "javascript",
+                "javascript": "[[[ const id = 'input_text.toda_schedule_mode_naam_2'; const findNameInput = (node) => { for (const el of node.querySelectorAll('*')) { if (el.label === 'Nieuwe naam' && typeof el.value === 'string') return el; if (el.shadowRoot) { const hit = findNameInput(el.shadowRoot); if (hit) return hit; } } return null; }; const field = findNameInput(document); const typed = field && field.value != null ? String(field.value).trim() : ''; const current = states[id] ? states[id].state : ''; (async () => { if (field && typed !== current) { await hass.callService('input_text', 'set_value', { entity_id: id, value: typed }); } await hass.callService('input_button', 'press', { entity_id: 'input_button.toda_duplicate_schedule_mode' }); })(); return ''; ]]]"
+              }
+            },
+            {
+              "icon": "mdi:close-circle-outline",
+              "name": "Annuleren",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#9E9E9E"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.toda_schedule_modes_actie_2"
+                },
+                "data": {
+                  "option": "Choose"
+                }
+              },
+              "type": "custom:button-card"
+            }
+          ],
+          "type": "horizontal-stack"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        },
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "📋 Duplicate"
+        }
+      ]
+    },
+    {
+      "cards": [
+        {
+          "type": "markdown",
+          "content": "### Schedule mode hernoemen"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_select.toda_schedule_modes_rename",
+              "name": "Te hernoemen"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "entities": [
+            {
+              "entity": "input_text.toda_schedule_mode_naam_2",
+              "name": "Nieuwe naam"
+            }
+          ],
+          "type": "entities"
+        },
+        {
+          "cards": [
+            {
+              "type": "custom:button-card",
+              "icon": "mdi:pencil",
+              "name": "Hernoemen",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#FB8C00"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "javascript",
+                "javascript": "[[[ const id = 'input_text.toda_schedule_mode_naam_2'; const findNameInput = (node) => { for (const el of node.querySelectorAll('*')) { if (el.label === 'Nieuwe naam' && typeof el.value === 'string') return el; if (el.shadowRoot) { const hit = findNameInput(el.shadowRoot); if (hit) return hit; } } return null; }; const field = findNameInput(document); const typed = field && field.value != null ? String(field.value).trim() : ''; const current = states[id] ? states[id].state : ''; (async () => { if (field && typed !== current) { await hass.callService('input_text', 'set_value', { entity_id: id, value: typed }); } await hass.callService('input_button', 'press', { entity_id: 'input_button.toda_rename_schedule_mode' }); })(); return ''; ]]]"
+              }
+            },
+            {
+              "icon": "mdi:close-circle-outline",
+              "name": "Annuleren",
+              "styles": {
+                "card": [
+                  {
+                    "padding": "6px"
+                  },
+                  {
+                    "min-height": "36px"
+                  },
+                  {
+                    "border-radius": "8px"
+                  },
+                  {
+                    "background": "#9E9E9E"
+                  }
+                ],
+                "icon": [
+                  {
+                    "width": "18px"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "13px"
+                  },
+                  {
+                    "font-weight": "bold"
+                  },
+                  {
+                    "color": "white"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "call-service",
+                "service": "input_select.select_option",
+                "target": {
+                  "entity_id": "input_select.toda_schedule_modes_actie_2"
+                },
+                "data": {
+                  "option": "Choose"
+                }
+              },
+              "type": "custom:button-card"
+            }
+          ],
+          "type": "horizontal-stack"
+        }
+      ],
+      "type": "vertical-stack",
+      "visibility": [
+        {
+          "condition": "state",
+          "entity": "switch.toda_bewerkmodus",
+          "state": "on"
+        },
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "✏️ Rename"
         }
       ]
     },
@@ -412,7 +742,7 @@
         {
           "condition": "state",
           "entity": "input_select.toda_schedule_modes_actie_2",
-          "state": "kies"
+          "state": "Choose"
         }
       ]
     },
@@ -431,7 +761,7 @@
         {
           "condition": "state",
           "entity": "input_select.toda_schedule_modes_actie_2",
-          "state": "kies"
+          "state": "Choose"
         }
       ]
     },
@@ -467,6 +797,11 @@
       ],
       "type": "vertical-stack",
       "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "Choose"
+        },
         {
           "condition": "state",
           "entity": "input_boolean.toda_climate_add_open",
@@ -506,6 +841,11 @@
       ],
       "type": "vertical-stack",
       "visibility": [
+        {
+          "condition": "state",
+          "entity": "input_select.toda_schedule_modes_actie_2",
+          "state": "Choose"
+        },
         {
           "condition": "state",
           "entity": "input_boolean.toda_climate_remove_open",

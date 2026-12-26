@@ -28,7 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 
 class TodaEditModeSelect(SelectEntity):
-    _attr_name = "ToDa Bewerk Schedule Mode"
+    _attr_name = "ToDa Edit Schedule Mode"
     _attr_unique_id = "toda_bewerk_schedule_mode"
     _attr_icon = "mdi:calendar-edit"
     _attr_should_poll = True
@@ -45,7 +45,7 @@ class TodaEditModeSelect(SelectEntity):
     async def async_update(self):
         data = self._data()
         modes = data.get("schedule_modes", []) or []
-        action = {"➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen", "kies"}
+        action = {"➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate", "Choose"}
         self._attr_options = [m for m in modes if m not in action]
         ui = data.get("ui", {})
         cur = ui.get("edit_mode")

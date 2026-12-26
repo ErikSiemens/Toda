@@ -41,7 +41,7 @@ class BaseThermostatButton(ButtonEntity):
 
 
 class AddThermostatButton(BaseThermostatButton):
-    _attr_name = "Voeg Thermostaat Toe"
+    _attr_name = "Add Thermostat"
 
     async def async_press(self) -> None:
         entities = self.entities
@@ -61,7 +61,7 @@ class AddThermostatButton(BaseThermostatButton):
 
 
 class RemoveThermostatButton(BaseThermostatButton):
-    _attr_name = "Verwijder Thermostaat"
+    _attr_name = "Remove Thermostat"
 
     async def async_press(self) -> None:
         entities = self.entities

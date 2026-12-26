@@ -31,7 +31,7 @@ class TodaSelectedClimatesSensor(SensorEntity):
     def _current_mode(self) -> str | None:
         data = self._data()
         ui = data.get("ui", {})
-        action = {"➕ Toevoegen", "➖ Verwijderen", "✏️ Hernoemen", "kies", "unknown", "unavailable", ""}
+        action = {"➕ Add", "➖ Remove", "✏️ Rename", "📋 Duplicate", "Choose", "unknown", "unavailable", ""}
         if ui.get("bewerkmodus"):
             m = ui.get("edit_mode")
             if m and m not in action:

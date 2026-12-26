@@ -3,48 +3,54 @@
     "step": {
       "user": {
         "title": "Thermostat Manager",
-        "description": "Kies de dashboard/view voor de ToDa beheer-card. Na opslaan wordt het dashboard direct geïnstalleerd.",
+        "description": "{missing_block}Choose where ToDa should place its cards. The dashboard is installed when you save.",
         "data": {
-          "beheer_view": "Beheer view (dashboard / view)",
-          "hidden_dashboard": "Dashboard voor verborgen view",
-          "hidden_view": "Pad verborgen view",
-          "hidden_view_title": "Titel verborgen view",
-          "navigation_path": "Navigeer naar bij klik op entiteit"
+          "beheer_view": "Management view (dashboard / view)",
+          "hidden_dashboard": "ToDa tab dashboard",
+          "show_advanced_options": "Show advanced options",
+          "hidden_view": "ToDa view path",
+          "hidden_view_title": "ToDa view title",
+          "navigation_path": "Navigation path when clicking an entity"
         },
         "data_description": {
-          "beheer_view": "Kliklijst met alle bestaande dashboards en views",
-          "hidden_dashboard": "Zelfde als beheer-view, of kies een ander dashboard",
-          "hidden_view": "Standaard ToDa",
-          "navigation_path": "Optioneel, bijv. /kiosk-nw"
+          "beheer_view": "The view where the management card is added.",
+          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard.",
+          "hidden_view": "Path of the ToDa tab (default: ToDa).",
+          "navigation_path": "Optional, for example /kiosk-nw. Leave empty to open the ToDa tab."
         }
       }
     },
     "error": {
-      "invalid_beheer_view": "Kies een dashboard/view uit de lijst"
+      "invalid_beheer_view": "Select a dashboard and view from the list.",
+      "install_failed": "ToDa dashboard install failed. Check the logs for details, then submit again.",
+      "card_install_failed": "Could not install required frontend cards: {cards}. Check the Home Assistant internet connection and submit again."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Thermostat Manager instellen",
-        "description": "Kies de dashboard/view voor de ToDa beheer-card. Na opslaan wordt het dashboard opnieuw geïnstalleerd.",
+        "title": "Thermostat Manager settings",
+        "description": "{missing_block}Choose where ToDa should place its cards. The dashboard is re-installed when you save.",
         "data": {
-          "beheer_view": "Beheer view (dashboard / view)",
-          "hidden_dashboard": "Dashboard voor verborgen view",
-          "hidden_view": "Pad verborgen view",
-          "hidden_view_title": "Titel verborgen view",
-          "navigation_path": "Navigeer naar bij klik op entiteit"
+          "beheer_view": "Management view (dashboard / view)",
+          "hidden_dashboard": "ToDa tab dashboard",
+          "show_advanced_options": "Show advanced options",
+          "hidden_view": "ToDa view path",
+          "hidden_view_title": "ToDa view title",
+          "navigation_path": "Navigation path when clicking an entity"
         },
         "data_description": {
-          "beheer_view": "Kliklijst met alle bestaande dashboards en views",
-          "hidden_dashboard": "Zelfde als beheer-view, of kies een ander dashboard",
-          "hidden_view": "Standaard ToDa",
-          "navigation_path": "Optioneel, bijv. /kiosk-nw"
+          "beheer_view": "The view where the management card is added.",
+          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard.",
+          "hidden_view": "Path of the ToDa tab (default: ToDa).",
+          "navigation_path": "Optional, for example /kiosk-nw. Leave empty to open the ToDa tab."
         }
       }
     },
     "error": {
-      "invalid_beheer_view": "Kies een dashboard/view uit de lijst"
+      "invalid_beheer_view": "Select a dashboard and view from the list.",
+      "install_failed": "ToDa dashboard install failed. Check the logs for details, then submit again.",
+      "card_install_failed": "Could not install required frontend cards: {cards}. Check the Home Assistant internet connection and submit again."
     }
   }
 }
