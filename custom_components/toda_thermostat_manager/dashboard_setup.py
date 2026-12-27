@@ -142,6 +142,7 @@ async def async_install_dashboard(
     hidden_dashboard_url_path: str,
     hidden_view_path: str,
     hidden_view_title: str,
+    navigation_path: str = "",
 ) -> None:
     """Add the beheer card to a view and create the ToDa view for the rest.
 
@@ -167,9 +168,13 @@ async def async_install_dashboard(
 
     beheer_view_url = _view_url_path(dashboard_url_path, target_view_path)
     hidden_view_url = _view_url_path(hidden_dashboard_url_path, hidden_view_path)
+    nav_path = (navigation_path or "").strip()
+    if nav_path and not nav_path.startswith("/"):
+        nav_path = "/" + nav_path
     replacements = {
         "__TODA_BEHEER_VIEW_PATH__": beheer_view_url,
         "__TODA_HIDDEN_VIEW_PATH__": hidden_view_url,
+        "__TODA_NAVIGATION_PATH__": nav_path,
     }
 
     beheer_card = await hass.async_add_executor_job(
@@ -414,6 +419,7 @@ async def async_try_install_dashboard(hass: HomeAssistant, data: dict) -> dict:
             hidden_dashboard_url_path=hidden_dashboard,
             hidden_view_path=hidden_view,
             hidden_view_title=hidden_title,
+            navigation_path=(data.get("navigation_path") or "").strip(),
         )
     except Exception:  # noqa: BLE001
         _LOGGER.exception("ToDa dashboard install failed")

@@ -2,7 +2,7 @@
   {
     "cards": [
       {
-        "name": "[[[ \n  const c = states['sensor.toda_selected_climate']?.attributes?.climate;\n  if (!c) return 'Slimme Heating - Geen climate geselecteerd';\n  return 'Slimme Heating - ' +\n    (states[c]?.attributes?.friendly_name || c);\n]]]\n",
+        "name": "[[[ \n  const c = states['sensor.toda_selected_climate']?.attributes?.climate;\n  if (!c) return '🏠 Slimme Heating – Geen climate geselecteerd';\n  return '🏠 Slimme Heating – ' +\n    (states[c]?.attributes?.friendly_name || c);\n]]]\n",
         "styles": {
           "card": [
             {
@@ -23,7 +23,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n      const blocks = data.schedule.monday || [];\n\n      const toMinutes = t => {\n        const [h, m] = t.split(':').map(Number);\n        return h * 60 + m;\n      };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Maandag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n      const blocks = data.schedule.monday || [];\n\n      const toMinutes = t => {\n        const [h, m] = t.split(':').map(Number);\n        return h * 60 + m;\n      };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Maandag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -71,7 +71,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.tuesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Dinsdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.tuesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Dinsdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -119,7 +119,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.wednesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Woensdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.wednesday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Woensdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -167,7 +167,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.thursday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Donderdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.thursday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Donderdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -215,7 +215,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.friday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Vrijdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.friday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Vrijdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -263,7 +263,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.saturday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zaterdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.saturday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zaterdag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -311,7 +311,7 @@
       },
       {
         "custom_fields": {
-          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.sunday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zondag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature} graden\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+          "content": "[[[\n  const sel = states['sensor.toda_selected_climate'];\n  const data = sel?.attributes;\n  if (!data || !data.schedule) return 'Geen data beschikbaar';\n\n  const blocks = data.schedule.sunday || [];\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .day-title {\n        font-size: 14px;\n        font-weight: 600;\n        margin-bottom: 4px;\n      }\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 8px;\n        background: #e0e0e0;\n        overflow: hidden;\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 9px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"day-title\">Zondag</div>\n\n    <div class=\"timeline\">\n      ${blocks.map(b => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = start / 15;\n        const width = (end - start) / 15;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
         },
         "styles": {
           "card": [
@@ -405,11 +405,794 @@
         }
       }
     ],
+    "layout": {
+      "grid-template-columns": "0% 100% 0%"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    },
     "visibility": [
       {
         "condition": "state",
         "entity": "sensor.toda_view_mode",
         "state_not": "schedule"
+      }
+    ]
+  },
+  {
+    "cards": [
+      {
+        "name": "[[[\n  const meta = states['sensor.toda_editor_meta']?.attributes;\n  if (!meta) return '✏️ Schedule Editor';\n  return `✏️ Schedule Editor\\n${meta.day} · ${meta.friendly_name || meta.climate}`;\n]]]\n",
+        "style": "ha-card {\n  min-height: 40px;\n}\n",
+        "styles": {
+          "card": [
+            {
+              "padding": "10px"
+            },
+            {
+              "background": "none"
+            },
+            {
+              "box-shadow": "none"
+            }
+          ],
+          "name": [
+            {
+              "font-size": "18px"
+            },
+            {
+              "font-weight": 600
+            }
+          ]
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "custom_fields": {
+          "content": "[[[\n  const blocks = states['sensor.toda_editor_blocks']?.attributes?.blocks;\n  const meta = states['sensor.toda_editor_meta']?.attributes || {};\n\n  if (!blocks || !blocks.length) {\n    return `<div style=\"text-align:center;opacity:.6;\">Geen blokken</div>`;\n  }\n\n  const climate = meta.climate || '';\n  const day = meta.day || '';\n\n  const toMinutes = t => {\n    const [h, m] = t.split(':').map(Number);\n    return h * 60 + m;\n  };\n\n  const TEMP_COLORS = {\n    15: '#BBDEFB',\n    16: '#B3E5FC',\n    17: '#E1F5FE',\n    18: '#FFF59D',\n    19: '#FFE082',\n    20: '#FFCC80',\n    21: '#FFB74D',\n    22: '#E53935'\n  };\n\n  const tempToColor = temp => {\n    if (temp <= 10) return '#FFFFFF';\n    if (temp <= 15) return TEMP_COLORS[15];\n    if (temp >= 22) return TEMP_COLORS[22];\n    return TEMP_COLORS[temp] || TEMP_COLORS[15];\n  };\n\n  return `\n    <style>\n      .timeline {\n        position: relative;\n        width: 100%;\n        height: 14px;\n        background: #e0e0e0;\n        overflow: hidden;\n        border-radius: 8px;\n        pointer-events: none;   /* 🔥 container negeert clicks */\n      }\n      .block {\n        position: absolute;\n        top: 0;\n        height: 100%;\n        font-size: 10px;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        white-space: nowrap;\n        cursor: pointer;\n        font-weight: 600;\n        color: #000;\n        pointer-events: auto;   /* 🔥 blokken zijn klikbaar */\n      }\n      .block:hover {\n        filter: brightness(1.15);\n        outline: 1px solid rgba(0,0,0,0.3);\n      }\n      .times {\n        position: relative;\n        height: 14px;\n        font-size: 10px;\n        font-weight: 600;\n        opacity: .6;\n        margin-top: 6px;\n      }\n      .t {\n        position: absolute;\n        transform: translateX(-50%);\n      }\n    </style>\n\n    <div class=\"timeline\">\n      ${blocks.map((b, i) => {\n        const start = toMinutes(b.start);\n        const end = toMinutes(b.end === '24:00' ? '24:00' : b.end);\n        const left = (start / 1440) * 100;\n        const width = ((end - start) / 1440) * 100;\n\n        return `\n          <div class=\"block\"\n            style=\"\n              left:${left}%;\n              width:${width}%;\n              background:${tempToColor(b.temperature)};\n              cursor:pointer;\n              touch-action:manipulation;\n              -webkit-tap-highlight-color: rgba(0,0,0,0.1);\n            \"\n            onclick=\"\n              (function(ev){\n                if (window.__todaBlockTap && window.__todaBlockTap.ts && (Date.now()-window.__todaBlockTap.ts) < 400 && window.__todaBlockTap.idx===${i} && window.__todaBlockTap.day==='${day}') return;\n                window.__todaBlockTap={ts:Date.now(),idx:${i},day:'${day}'};\n                const root=document.querySelector('home-assistant');\n                const h=(window.__todaHass||(root&&root.hass)||root);\n                if(!h||!h.callService){ console.warn('ToDa: no hass for blockdt_open'); return; }\n                h.callService('toda_thermostat_manager','blockdt_open',{climate:'${climate}',day:'${day}',index:${i}});\n              })(event);\n            \"\n            onpointerup=\"\n              (function(ev){\n                if (window.__todaBlockTap && window.__todaBlockTap.ts && (Date.now()-window.__todaBlockTap.ts) < 400 && window.__todaBlockTap.idx===${i} && window.__todaBlockTap.day==='${day}') return;\n                window.__todaBlockTap={ts:Date.now(),idx:${i},day:'${day}'};\n                const root=document.querySelector('home-assistant');\n                const h=(window.__todaHass||(root&&root.hass)||root);\n                if(!h||!h.callService){ console.warn('ToDa: no hass for blockdt_open'); return; }\n                h.callService('toda_thermostat_manager','blockdt_open',{climate:'${climate}',day:'${day}',index:${i}});\n              })(event);\n            \">\n            ${b.temperature}°\n          </div>\n        `;\n      }).join('')}\n    </div>\n\n    <div class=\"times\">\n      <div class=\"t\" style=\"left:0%\">0:00</div>\n      <div class=\"t\" style=\"left:25%\">6:00</div>\n      <div class=\"t\" style=\"left:50%\">12:00</div>\n      <div class=\"t\" style=\"left:75%\">18:00</div>\n      <div class=\"t\" style=\"left:100%\">24:00</div>\n    </div>\n  `;\n]]]\n"
+        },
+        "style": "ha-card {\n  min-height: 220px;\n}\n",
+        "styles": {
+          "card": [
+            {
+              "padding": "10px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            }
+          ],
+          "grid": [
+            {
+              "grid-template-areas": "\"content\""
+            }
+          ]
+        },
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "cards": [
+          {
+            "icon": "mdi:calendar-multiple",
+            "name": "Kopieer naar dagen",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#9E9E9E"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.copy_day_dialog_open"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:content-copy",
+            "name": "Kopieer naar entiteiten",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#9E9E9E"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.copy_entities_dialog_open"
+            },
+            "type": "custom:button-card"
+          }
+        ],
+        "type": "horizontal-stack",
+        "view_layout": {
+          "grid-column": 2
+        }
+      },
+      {
+        "cards": [
+          {
+            "icon": "mdi:close-circle",
+            "name": "Sluiten",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#9E9E9E"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_close"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:content-save",
+            "name": "Opslaan",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#4CAF50"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_save"
+            },
+            "type": "custom:button-card"
+          },
+          {
+            "icon": "mdi:cancel",
+            "name": "Annuleren",
+            "styles": {
+              "card": [
+                {
+                  "padding": "12px"
+                },
+                {
+                  "border-radius": "8px"
+                },
+                {
+                  "background": "#E53935"
+                }
+              ],
+              "icon": [
+                {
+                  "width": "18px"
+                },
+                {
+                  "color": "white"
+                }
+              ],
+              "name": [
+                {
+                  "font-size": "14px"
+                },
+                {
+                  "font-weight": "bold"
+                },
+                {
+                  "color": "white"
+                }
+              ]
+            },
+            "tap_action": {
+              "action": "call-service",
+              "service": "toda_thermostat_manager.scheduledt_cancel"
+            },
+            "type": "custom:button-card"
+          }
+        ],
+        "type": "horizontal-stack",
+        "view_layout": {
+          "grid-column": 2
+        }
+      }
+    ],
+    "layout": {
+      "grid-template-columns": "0% 100% 0%"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    },
+    "visibility": [
+      {
+        "condition": "state",
+        "entity": "sensor.toda_view_mode",
+        "state_not": "week"
+      },
+      {
+        "condition": "state",
+        "entity": "sensor.toda_blockdt_live",
+        "state_not": "active"
+      }
+    ]
+  },
+  {
+    "cards": [
+      {
+        "card": {
+          "cards": [
+            {
+              "entity": "sensor.toda_copy_dialog",
+              "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const d=st.source_day||''; const n={monday:'maandag',tuesday:'dinsdag',wednesday:'woensdag',thursday:'donderdag',friday:'vrijdag',saturday:'zaterdag',sunday:'zondag'}; return `Kopieer schema (${n[d]||d}) naar dagen`; ]]]",
+              "show_icon": false,
+              "styles": {
+                "card": [
+                  {
+                    "padding": "8px"
+                  },
+                  {
+                    "background": "none"
+                  },
+                  {
+                    "box-shadow": "none"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "16px"
+                  },
+                  {
+                    "font-weight": "600"
+                  },
+                  {
+                    "justify-self": "start"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "none"
+              },
+              "type": "custom:button-card"
+            },
+            {
+              "cards": [
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('monday'); return (on?'☑ ':'☐ ') + 'Maandag' + (src=='monday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('monday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('monday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "monday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('tuesday'); return (on?'☑ ':'☐ ') + 'Dinsdag' + (src=='tuesday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('tuesday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('tuesday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "tuesday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('wednesday'); return (on?'☑ ':'☐ ') + 'Woensdag' + (src=='wednesday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('wednesday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('wednesday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "wednesday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('thursday'); return (on?'☑ ':'☐ ') + 'Donderdag' + (src=='thursday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('thursday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('thursday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "thursday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('friday'); return (on?'☑ ':'☐ ') + 'Vrijdag' + (src=='friday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('friday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('friday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "friday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('saturday'); return (on?'☑ ':'☐ ') + 'Zaterdag' + (src=='saturday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('saturday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('saturday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "saturday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('sunday'); return (on?'☑ ':'☐ ') + 'Zondag' + (src=='sunday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('sunday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('sunday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_toggle",
+                    "service_data": {
+                      "day": "sunday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_dialog"
+                  ],
+                  "type": "custom:button-card"
+                }
+              ],
+              "columns": 2,
+              "square": false,
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "icon": "mdi:content-save",
+                  "name": "Opslaan",
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "12px"
+                      },
+                      {
+                        "border-radius": "8px"
+                      },
+                      {
+                        "background": "#4CAF50"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "width": "18px"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "font-weight": "bold"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_save"
+                  },
+                  "type": "custom:button-card"
+                },
+                {
+                  "icon": "mdi:close-circle",
+                  "name": "Annuleren",
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "12px"
+                      },
+                      {
+                        "border-radius": "8px"
+                      },
+                      {
+                        "background": "#E53935"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "width": "18px"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "font-weight": "bold"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_day_dialog_close"
+                  },
+                  "type": "custom:button-card"
+                }
+              ],
+              "type": "horizontal-stack"
+            }
+          ],
+          "type": "vertical-stack"
+        },
+        "conditions": [
+          {
+            "entity": "sensor.toda_copy_dialog",
+            "state": "open"
+          }
+        ],
+        "type": "conditional",
+        "view_layout": {
+          "grid-column": 2
+        }
       }
     ],
     "layout": {
@@ -424,211 +1207,1798 @@
   {
     "cards": [
       {
-        "content": "<div style=\"font-weight:bold; font-size:16px; margin-bottom:8px;\">\n  Climate Editor\n</div>\n",
-        "type": "markdown",
-        "view_layout": {
-          "grid-column": "1 / 4"
-        }
-      },
-      {
-        "custom_fields": {
-          "content": "[[[\n  const ed = states['sensor.toda_editor_climate'];\n  if (!ed) return 'Geen editor data';\n\n  const climate = ed.state;\n  const day = ed.attributes.day;\n\n  if (!climate || !day) {\n    return 'Geen climate of dag geselecteerd';\n  }\n\n  return `\n    <b>Climate:</b> ${climate}<br>\n    <b>Dag:</b> ${day}\n  `;\n]]]\n"
-        },
-        "styles": {
-          "card": [
+        "card": {
+          "cards": [
             {
-              "padding": "12px"
+              "entity": "sensor.toda_copy_entities_dialog",
+              "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const d=st.source_day||''; const c=st.source_climate||''; const dn={monday:'maandag',tuesday:'dinsdag',wednesday:'woensdag',thursday:'donderdag',friday:'vrijdag',saturday:'zaterdag',sunday:'zondag'}; const cn=states[c]?.attributes?.friendly_name||c; return `Kopieer schema (${cn} — ${dn[d]||d})`; ]]]",
+              "show_icon": false,
+              "styles": {
+                "card": [
+                  {
+                    "padding": "8px"
+                  },
+                  {
+                    "background": "none"
+                  },
+                  {
+                    "box-shadow": "none"
+                  }
+                ],
+                "name": [
+                  {
+                    "font-size": "16px"
+                  },
+                  {
+                    "font-weight": "600"
+                  },
+                  {
+                    "justify-self": "start"
+                  }
+                ]
+              },
+              "tap_action": {
+                "action": "none"
+              },
+              "triggers_update": [
+                "sensor.toda_copy_entities_dialog"
+              ],
+              "type": "custom:button-card"
             },
             {
-              "border-radius": "12px"
+              "card_mod": {
+                "style": "ha-card { background: none; box-shadow: none; padding: 0 8px; }"
+              },
+              "content": "**Dagen**",
+              "type": "markdown"
             },
             {
-              "background": "var(--card-background-color)"
+              "cards": [
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('monday'); return (on?'☑ ':'☐ ') + 'Maandag' + (src=='monday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('monday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('monday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "monday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('tuesday'); return (on?'☑ ':'☐ ') + 'Dinsdag' + (src=='tuesday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('tuesday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('tuesday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "tuesday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('wednesday'); return (on?'☑ ':'☐ ') + 'Woensdag' + (src=='wednesday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('wednesday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('wednesday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "wednesday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('thursday'); return (on?'☑ ':'☐ ') + 'Donderdag' + (src=='thursday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('thursday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('thursday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "thursday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('friday'); return (on?'☑ ':'☐ ') + 'Vrijdag' + (src=='friday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('friday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('friday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "friday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('saturday'); return (on?'☑ ':'☐ ') + 'Zaterdag' + (src=='saturday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('saturday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('saturday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "saturday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; const src=st.source_day||''; const on=sel.includes('sunday'); return (on?'☑ ':'☐ ') + 'Zondag' + (src=='sunday'?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('sunday') ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const sel=st.target_days||[]; return sel.includes('sunday') ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_day",
+                    "service_data": {
+                      "day": "sunday"
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                }
+              ],
+              "columns": 2,
+              "square": false,
+              "type": "grid"
             },
             {
-              "box-shadow": "var(--ha-card-box-shadow)"
+              "card_mod": {
+                "style": "ha-card { background: none; box-shadow: none; padding: 0 8px; }"
+              },
+              "content": "**Entiteiten**",
+              "type": "markdown"
+            },
+            {
+              "cards": [
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[0]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[0] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[0]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[0]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 0
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[1]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[1] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[1]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[1]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 1
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[2]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[2] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[2]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[2]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 2
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[3]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[3] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[3]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[3]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 3
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[4]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[4] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[4]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[4]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 4
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[5]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[5] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[5]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[5]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 5
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[6]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[6] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[6]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[6]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 6
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[7]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[7] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[7]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[7]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 7
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[8]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[8] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[8]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[8]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 8
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[9]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[9] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[9]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[9]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 9
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[10]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[10] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[10]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[10]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 10
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[11]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[11] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[11]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[11]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 11
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[12]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[12] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[12]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[12]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 12
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[13]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[13] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[13]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[13]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 13
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[14]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[14] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[14]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[14]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 14
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[15]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[15] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[15]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[15]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 15
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[16]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[16] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[16]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[16]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 16
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[17]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[17] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[17]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[17]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 17
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[18]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[18] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[18]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[18]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 18
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[19]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[19] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[19]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[19]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 19
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[20]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[20] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[20]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[20]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 20
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[21]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[21] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[21]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[21]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 21
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[22]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[22] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[22]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[22]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 22
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[23]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[23] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[23]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[23]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 23
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                },
+                {
+                  "entity": "sensor.toda_copy_entities_dialog",
+                  "name": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const src=st.source_climate||''; const eid=avail[24]; if(!eid) return ' '; const on=sel.includes(eid); const nm=(states[eid]?.attributes?.friendly_name)||eid; return (on?'☑ ':'☐ ')+nm+(src===eid?' (bron)':''); ]]]",
+                  "show_icon": false,
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "8px 10px"
+                      },
+                      {
+                        "border-radius": "6px"
+                      },
+                      {
+                        "min-height": "40px"
+                      },
+                      {
+                        "display": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; return (st.available_entities||[])[24] ? 'block' : 'none'; ]]]"
+                      },
+                      {
+                        "background": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[24]; return (eid && sel.includes(eid)) ? 'rgba(76,175,80,0.20)' : 'rgba(0,0,0,0.04)'; ]]]"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "justify-self": "start"
+                      },
+                      {
+                        "text-align": "left"
+                      },
+                      {
+                        "white-space": "normal"
+                      },
+                      {
+                        "font-weight": "[[[ const st=states['sensor.toda_copy_entities_dialog']?.attributes||{}; const avail=st.available_entities||[]; const sel=st.target_entities||[]; const eid=avail[24]; return (eid && sel.includes(eid)) ? '600' : '400'; ]]]"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_toggle_entity",
+                    "service_data": {
+                      "index": 24
+                    }
+                  },
+                  "triggers_update": [
+                    "sensor.toda_copy_entities_dialog"
+                  ],
+                  "type": "custom:button-card"
+                }
+              ],
+              "columns": 2,
+              "square": false,
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "icon": "mdi:content-save",
+                  "name": "Opslaan",
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "12px"
+                      },
+                      {
+                        "border-radius": "8px"
+                      },
+                      {
+                        "background": "#4CAF50"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "width": "18px"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "font-weight": "bold"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_save"
+                  },
+                  "type": "custom:button-card"
+                },
+                {
+                  "icon": "mdi:close-circle",
+                  "name": "Annuleren",
+                  "styles": {
+                    "card": [
+                      {
+                        "padding": "12px"
+                      },
+                      {
+                        "border-radius": "8px"
+                      },
+                      {
+                        "background": "#E53935"
+                      }
+                    ],
+                    "icon": [
+                      {
+                        "width": "18px"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ],
+                    "name": [
+                      {
+                        "font-size": "14px"
+                      },
+                      {
+                        "font-weight": "bold"
+                      },
+                      {
+                        "color": "white"
+                      }
+                    ]
+                  },
+                  "tap_action": {
+                    "action": "call-service",
+                    "service": "toda_thermostat_manager.copy_entities_dialog_close"
+                  },
+                  "type": "custom:button-card"
+                }
+              ],
+              "type": "horizontal-stack"
             }
-          ]
+          ],
+          "type": "vertical-stack"
         },
-        "type": "custom:button-card",
-        "view_layout": {
-          "grid-column": 2
-        }
-      },
-      {
-        "custom_fields": {
-          "content": "[[[\n  const ed = states['sensor.toda_editor_climate'];\n  if (!ed) return 'Geen editor data';\n\n  const blocks = ed.attributes.blocks;\n  if (!blocks || blocks.length === 0) {\n    return 'Geen blokken voor deze dag';\n  }\n\n  return blocks.map((b, i) => `\n    <div style=\"\n      margin-bottom:8px;\n      padding:8px;\n      border-radius:8px;\n      background: rgba(0,0,0,0.05);\n    \">\n      <b>Blok ${i + 1}</b><br>\n      Tijd: ${b.start} - ${b.end}<br>\n      Temp: ${b.temperature ?? '-'} graden<br>\n      HVAC: ${b.hvac_mode ?? '-'}<br>\n      Fan: ${b.fan_mode ?? '-'}<br>\n      Swing: ${b.swing_mode ?? '-'}\n    </div>\n  `).join('');\n]]]\n"
-        },
-        "styles": {
-          "card": [
-            {
-              "padding": "12px"
-            },
-            {
-              "border-radius": "12px"
-            },
-            {
-              "background": "var(--card-background-color)"
-            },
-            {
-              "box-shadow": "var(--ha-card-box-shadow)"
-            }
-          ]
-        },
-        "type": "custom:button-card",
-        "view_layout": {
-          "grid-column": 2
-        }
-      },
-      {
-        "cards": [
+        "conditions": [
           {
-            "icon": "mdi:close-circle",
-            "name": "Sluiten",
-            "styles": {
-              "card": [
-                {
-                  "padding": "12px"
-                },
-                {
-                  "border-radius": "8px"
-                },
-                {
-                  "background": "#9E9E9E"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
-                }
-              ],
-              "icon": [
-                {
-                  "width": "18px"
-                },
-                {
-                  "color": "white"
-                }
-              ],
-              "name": [
-                {
-                  "font-size": "14px"
-                },
-                {
-                  "font-weight": "bold"
-                },
-                {
-                  "color": "white"
-                }
-              ]
-            },
-            "tap_action": {
-              "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_close"
-            },
-            "type": "custom:button-card"
-          },
-          {
-            "icon": "mdi:content-save",
-            "name": "Opslaan",
-            "styles": {
-              "card": [
-                {
-                  "padding": "12px"
-                },
-                {
-                  "border-radius": "8px"
-                },
-                {
-                  "background": "#4CAF50"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
-                }
-              ],
-              "icon": [
-                {
-                  "width": "18px"
-                },
-                {
-                  "color": "white"
-                }
-              ],
-              "name": [
-                {
-                  "font-size": "14px"
-                },
-                {
-                  "font-weight": "bold"
-                },
-                {
-                  "color": "white"
-                }
-              ]
-            },
-            "tap_action": {
-              "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_save"
-            },
-            "type": "custom:button-card"
-          },
-          {
-            "icon": "mdi:cancel",
-            "name": "Annuleren",
-            "styles": {
-              "card": [
-                {
-                  "padding": "12px"
-                },
-                {
-                  "border-radius": "8px"
-                },
-                {
-                  "background": "#E53935"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
-                }
-              ],
-              "icon": [
-                {
-                  "width": "18px"
-                },
-                {
-                  "color": "white"
-                }
-              ],
-              "name": [
-                {
-                  "font-size": "14px"
-                },
-                {
-                  "font-weight": "bold"
-                },
-                {
-                  "color": "white"
-                }
-              ]
-            },
-            "tap_action": {
-              "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_cancel"
-            },
-            "type": "custom:button-card"
+            "entity": "sensor.toda_copy_entities_dialog",
+            "state": "open"
           }
         ],
-        "type": "horizontal-stack",
+        "type": "conditional",
         "view_layout": {
           "grid-column": 2
         }
-      }
-    ],
-    "visibility": [
-      {
-        "condition": "template",
-        "value_template": "false"
       }
     ],
     "layout": {
-      "grid-template-columns": "2% 96% 2%"
+      "grid-template-columns": "0% 100% 0%"
     },
     "layout_type": "custom:grid-layout",
     "type": "custom:layout-card",
@@ -639,11 +3009,12 @@
   {
     "cards": [
       {
-        "name": "[[[\n    const meta = states['sensor.toda_editor_meta']?.attributes;\n    if (!meta) return 'Geen editor data';\n    return `Editor - ${meta.friendly_name} (${meta.day})`;\n]]]\n",
+        "name": "[[[\n  const root = document.querySelector('home-assistant');\n  if (root?.hass) window.__todaHass = root.hass;\n  if (window.__todaHass && !window.__todaDelegated) {\n    window.__todaDelegated = true;\n    document.addEventListener('change', ev => {\n      const t = ev.composedPath ? ev.composedPath()[0] : ev.target;\n      const f = t?.dataset?.field;\n      if (!f || f === 'temperature') return;\n      window.__todaHass.callService('toda_thermostat_manager','blockdt_update_field',{field:f,value:t.value});\n    });\n    document.addEventListener('input', ev => {\n      const t = ev.composedPath ? ev.composedPath()[0] : ev.target;\n      const f = t?.dataset?.field;\n      if (!f) return;\n      if (f === 'temperature') {\n        const lab = t.closest('.toda-temp-wrap')?.querySelector('.toda-temp-label');\n        if (lab) lab.textContent = t.value + ' °C';\n        return;\n      }\n      window.__todaHass.callService('toda_thermostat_manager','blockdt_update_field',{field:f,value:t.value});\n    });\n  }\n  const live = states['sensor.toda_blockdt_live']?.attributes || {};\n  const buffer = (live.active === true) ? live : (states['sensor.toda_editor_state']?.attributes || {});\n  const fname = buffer.meta?.friendly_name || buffer.meta?.climate || '';\n  return `Blok Editor - ${fname}`;\n]]]\n",
+        "style": "ha-card {\n  min-height: 40px;\n}\n",
         "styles": {
           "card": [
             {
-              "padding": "12px"
+              "padding": "10px"
             },
             {
               "background": "none"
@@ -651,130 +3022,71 @@
             {
               "box-shadow": "none"
             }
+          ],
+          "name": [
+            {
+              "font-size": "18px"
+            },
+            {
+              "font-weight": 600
+            }
           ]
         },
-        "type": "custom:button-card"
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
       },
       {
         "custom_fields": {
-          "slider": "[[[\n    const t = states['sensor.toda_editor_temperature']?.attributes;\n    if (!t) return 'Geen temperatuurdata';\n\n    const min = t.min ?? 5;\n    const max = t.max ?? 30;\n    const step = t.step ?? 0.5;\n    const target = t.target ?? t.current ?? 20;\n    const current = t.current ?? '-';\n\n    return `\n        <input type=\"range\"\n            min=\"${min}\"\n            max=\"${max}\"\n            step=\"${step}\"\n            value=\"${target}\"\n            style=\"width:100%;\"\n        />\n        <div style=\"text-align:center;margin-top:6px;\">\n            Doel ${target} graden | Huidig ${current} graden\n        </div>\n    `;\n]]]\n"
+          "content": "[[[\n  const live = states['sensor.toda_blockdt_live']?.attributes || {};\n  const useLive = live.active === true && !!live.block;\n  const buffer = useLive ? live : (states['sensor.toda_editor_state']?.attributes || {});\n\n  const blocks = useLive ? [live.block] : (buffer.blocks || []);\n  if (!blocks.length) return `<div style=\"text-align:center;opacity:.6;\">Geen blokdata beschikbaar</div>`;\n\n  const idx = useLive ? 0 : (parseInt(states['input_number.ui_edit_block_index']?.state, 10) || 0);\n  const b = blocks[idx] || blocks[0];\n\n  const bStart = b.start || '00:00';\n  const bEnd = b.end || '24:00';\n\n  const climateEntity = buffer.meta?.climate || buffer.climate || '';\n  const cstate = climateEntity ? states[climateEntity] : null;\n  const minTemp = cstate?.attributes?.min_temp ?? 16;\n  const maxTemp = cstate?.attributes?.max_temp ?? 31;\n  const stepTemp = cstate?.attributes?.target_temp_step ?? 1;\n  const currentTemp = (b.temperature ?? cstate?.attributes?.temperature ?? minTemp);\n\n  const modeLabels = { hvac_mode: 'HVAC', fan_mode: 'Fan', swing_mode: 'Swing', preset_mode: 'Preset' };\n  const modesObj = (buffer.modes && typeof buffer.modes === 'object') ? buffer.modes : {};\n  const modesHtml = Object.entries(modesObj).map(([key, modeData]) => {\n    const options = (modeData && modeData.options) || [];\n    if (!options.length) return '';\n    const label = modeLabels[key] || key;\n    const current = (buffer.states && buffer.states[key]) || modeData.current || '';\n    return `\n    <div style=\"display:flex;flex-direction:column;gap:2px;\">\n      <div style=\"font-size:12px;color:rgba(0,0,0,0.6);\">${label}</div>\n      <select style=\"padding:6px;border-radius:6px;border:1px solid rgba(0,0,0,.2);font-weight:600;background:white;width:100;\" data-field=\"${key}\">\n        ${options.map(opt=>`<option value=\"${opt}\" ${opt===current?'selected':''}>${opt}</option>`).join('')}\n      </select>\n    </div>`;\n  }).filter(Boolean).join('') || '<div style=\"opacity:.5;\">Geen modes</div>';\n\n  const hours = Array.from({length:24}, (_,h)=>h);\n  const endHours = Array.from({length:25}, (_,h)=>h);\n  const quarters = [0,15,30,45];\n  const parseTime = t => t.split(':').map(Number);\n  const [startHour, startMinute] = parseTime(bStart);\n  const [endHour, endMinute] = parseTime(bEnd);\n  const opts = (arr, sel) => arr.map(v=>`<option value=\"${v}\" ${v===sel?'selected':''}>${v}</option>`).join('');\n  const svc = \"(window.__todaHass||document.querySelector('home-assistant').hass).callService('toda_thermostat_manager','blockdt_update_field',{field:'temperature',value:this.value})\";\n\n  return `\n  <div style=\"margin-top:10px;padding:12px;border-radius:10px;background:rgba(0,0,0,0.03)\">\n\n    <div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;\">\n      ${modesHtml}\n    </div>\n\n    <div style=\"margin:10px 0;\" class=\"toda-temp-wrap\">\n      <div style=\"font-weight:600;opacity:.7;margin-bottom:4px;\">Temperatuur</div>\n      <div style=\"display:flex;align-items:center;gap:8px;\">\n        <div style=\"width:40px;text-align:left;\">${minTemp}°C</div>\n        <input type=\"range\" min=\"${minTemp}\" max=\"${maxTemp}\" step=\"${stepTemp}\" value=\"${currentTemp}\" style=\"flex:1;touch-action:none;\" data-field=\"temperature\" onchange=\"${svc}\" />\n        <div style=\"width:40px;text-align:right;\">${maxTemp}°C</div>\n      </div>\n      <div class=\"toda-temp-label\" style=\"text-align:center;font-weight:600;margin-top:4px;\">\n        ${currentTemp}°C\n      </div>\n    </div>\n\n    <div style=\"display:grid;grid-template-columns:100px 1fr;align-items:center;gap:8px;margin-top:6px;font-size:14px;\">\n      <div style=\"font-weight:600;opacity:.7;\">Start</div>\n      <div style=\"display:flex;gap:4px;\">\n        <select style=\"width:50px;\" data-field=\"start_hour\">${opts(hours,startHour)}</select> :\n        <select style=\"width:50px;\" data-field=\"start_minute\">${opts(quarters,startMinute)}</select>\n      </div>\n    </div>\n\n    <div style=\"display:grid;grid-template-columns:100px 1fr;align-items:center;gap:8px;margin-top:6px;font-size:14px;\">\n      <div style=\"font-weight:600;opacity:.7;\">Einde</div>\n      <div style=\"display:flex;gap:4px;\">\n        <select style=\"width:50px;\" data-field=\"end_hour\">${opts(endHours,endHour)}</select> :\n        <select style=\"width:50px;\" data-field=\"end_minute\">${opts(quarters,endMinute)}</select>\n      </div>\n    </div>\n\n  </div>\n  `;\n]]]\n"
         },
-        "name": "Temperatuur",
+        "style": "ha-card {\n  min-height: 400px;\n}\n",
         "styles": {
           "card": [
             {
               "padding": "12px"
+            },
+            {
+              "border-radius": "12px"
+            },
+            {
+              "background": "var(--card-background-color)"
+            },
+            {
+              "box-shadow": "var(--ha-card-box-shadow)"
+            },
+            {
+              "pointer-events": "auto"
+            },
+            {
+              "cursor": "default"
             }
           ],
           "custom_fields": {
-            "slider": [
+            "content": [
               {
-                "padding": "8px"
+                "pointer-events": "auto"
               }
             ]
           },
           "grid": [
             {
-              "grid-template-areas": "\"n\" \"slider\""
+              "grid-template-areas": "\"content\""
             }
           ]
         },
-        "type": "custom:button-card"
-      },
-      {
-        "cards": [
-          {
-            "card": {
-              "title": "Modi",
-              "type": "entities"
-            },
-            "filter": {
-              "include": [
-                {
-                  "entity_id": "sensor.toda_editor_mode_*"
-                }
-              ]
-            },
-            "sort": {
-              "method": "name"
-            },
-            "type": "custom:auto-entities"
-          }
+        "triggers_update": [
+          "sensor.toda_blockdt_live",
+          "sensor.toda_editor_state"
         ],
-        "type": "vertical-stack"
-      },
-      {
-        "custom_fields": {
-          "blocks": "[[[\n    const b = states['sensor.toda_editor_blocks']?.attributes?.blocks;\n    if (!b || !b.length) return 'Geen blokken';\n\n    return b.map(bl => `\n        <div style=\"padding:6px;border-bottom:1px solid #ddd;\">\n            ${bl.start} - ${bl.end} -> ${bl.temperature} graden\n        </div>\n    `).join('');\n]]]\n"
-        },
-        "name": "Schema",
-        "styles": {
-          "card": [
-            {
-              "padding": "12px"
-            }
-          ],
-          "custom_fields": {
-            "blocks": [
-              {
-                "padding": "8px"
-              }
-            ]
-          },
-          "grid": [
-            {
-              "grid-template-areas": "\"n\" \"blocks\""
-            }
-          ]
-        },
-        "type": "custom:button-card"
+        "type": "custom:button-card",
+        "view_layout": {
+          "grid-column": 2
+        }
       },
       {
         "cards": [
-          {
-            "icon": "mdi:close-circle",
-            "name": "Sluiten",
-            "styles": {
-              "card": [
-                {
-                  "padding": "12px"
-                },
-                {
-                  "border-radius": "8px"
-                },
-                {
-                  "background": "#9E9E9E"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
-                }
-              ],
-              "icon": [
-                {
-                  "width": "18px"
-                },
-                {
-                  "color": "white"
-                }
-              ],
-              "name": [
-                {
-                  "font-size": "14px"
-                },
-                {
-                  "font-weight": "bold"
-                },
-                {
-                  "color": "white"
-                }
-              ]
-            },
-            "tap_action": {
-              "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_close"
-            },
-            "type": "custom:button-card"
-          },
           {
             "icon": "mdi:content-save",
             "name": "Opslaan",
@@ -788,9 +3100,6 @@
                 },
                 {
                   "background": "#4CAF50"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
                 }
               ],
               "icon": [
@@ -815,7 +3124,7 @@
             },
             "tap_action": {
               "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_save"
+              "service": "toda_thermostat_manager.blockdt_save"
             },
             "type": "custom:button-card"
           },
@@ -832,9 +3141,6 @@
                 },
                 {
                   "background": "#E53935"
-                },
-                {
-                  "box-shadow": "var(--ha-card-box-shadow)"
                 }
               ],
               "icon": [
@@ -859,15 +3165,25 @@
             },
             "tap_action": {
               "action": "call-service",
-              "service": "toda_thermostat_manager.scheduledt_cancel"
+              "service": "toda_thermostat_manager.blockdt_cancel"
             },
             "type": "custom:button-card"
           }
         ],
         "type": "horizontal-stack",
-        "view_layout": null
+        "view_layout": {
+          "grid-column": 2
+        }
       }
     ],
+    "layout": {
+      "grid-template-columns": "0% 100% 0%"
+    },
+    "layout_type": "custom:grid-layout",
+    "type": "custom:layout-card",
+    "view_layout": {
+      "grid-column": "1 / -1"
+    },
     "visibility": [
       {
         "condition": "state",
@@ -877,17 +3193,8 @@
       {
         "condition": "state",
         "entity": "sensor.toda_blockdt_live",
-        "state_not": "active"
+        "state": "active"
       }
-    ],
-    "layout": {
-      "grid-template-columns": "100%",
-      "grid-template-rows": "auto auto auto 1fr"
-    },
-    "layout_type": "custom:grid-layout",
-    "type": "custom:layout-card",
-    "view_layout": {
-      "grid-column": "1 / -1"
-    }
+    ]
   }
 ]
