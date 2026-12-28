@@ -7,24 +7,15 @@
         "data": {
           "beheer_view": "Management view (dashboard / view)",
           "hidden_dashboard": "ToDa tab dashboard",
-          "show_advanced_options": "Show advanced options"
-        },
-        "data_description": {
-          "beheer_view": "The view where the management card is added. If no list appears, type dashboard/view, for example lovelace/home.",
-          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard."
-        }
-      },
-      "advanced": {
-        "title": "Advanced options",
-        "description": "Optional settings. Leave the defaults unless you need custom names or navigation.",
-        "data": {
+          "show_advanced_options": "Show advanced options",
           "hidden_view": "ToDa view path",
           "hidden_view_title": "ToDa view title",
           "navigation_path": "Navigation path when clicking an entity"
         },
         "data_description": {
-          "hidden_view": "Path of the ToDa tab (default: ToDa).",
-          "navigation_path": "Optional, for example /kiosk-nw. Leave empty to open the ToDa tab."
+          "beheer_view": "The view where the management card is added. On a fresh install, lovelace / Home is selected and created automatically.",
+          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard.",
+          "navigation_path": "Optional, for example /kiosk-nw. Leave at 'None (open the ToDa tab)' to open the ToDa tab."
         }
       }
     },
@@ -42,24 +33,15 @@
         "data": {
           "beheer_view": "Management view (dashboard / view)",
           "hidden_dashboard": "ToDa tab dashboard",
-          "show_advanced_options": "Show advanced options"
-        },
-        "data_description": {
-          "beheer_view": "The view where the management card is added. If no list appears, type dashboard/view, for example lovelace/home.",
-          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard."
-        }
-      },
-      "advanced": {
-        "title": "Advanced options",
-        "description": "Optional settings. Leave the defaults unless you need custom names or navigation.",
-        "data": {
+          "show_advanced_options": "Show advanced options",
           "hidden_view": "ToDa view path",
           "hidden_view_title": "ToDa view title",
           "navigation_path": "Navigation path when clicking an entity"
         },
         "data_description": {
-          "hidden_view": "Path of the ToDa tab (default: ToDa).",
-          "navigation_path": "Optional, for example /kiosk-nw. Leave empty to open the ToDa tab."
+          "beheer_view": "The view where the management card is added. On a fresh install, lovelace / Home is selected and created automatically.",
+          "hidden_dashboard": "The dashboard where the ToDa tab is created. Use 'Same as management view' to keep everything on one dashboard.",
+          "navigation_path": "Optional, for example /kiosk-nw. Leave at 'None (open the ToDa tab)' to open the ToDa tab."
         }
       }
     },

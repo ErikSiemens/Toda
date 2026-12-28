@@ -201,16 +201,24 @@ async def async_install_dashboard(
         )
     same_dashboard = dashboard_url_path == hidden_dashboard_url_path
 
-    config_beheer = await beheer_dashboard.async_load(force=False)
-    config_beheer = dict(config_beheer) if isinstance(config_beheer, dict) else {}
+    async def _load_config(config_obj: Any) -> dict:
+        # A fresh install starts with an auto-generated default dashboard; its
+        # async_load() raises ConfigNotFound because no storage config exists yet.
+        try:
+            conf = await config_obj.async_load(force=False)
+        except Exception as err:  # noqa: BLE001 - ConfigNotFound on auto-gen dashboards
+            _LOGGER.debug("ToDa: dashboard has no stored config yet (%s)", err)
+            return {}
+        return dict(conf) if isinstance(conf, dict) else {}
+
+    config_beheer = await _load_config(beheer_dashboard)
     views_beheer = list(config_beheer.get("views") or [])
 
     if same_dashboard:
         config_hidden = config_beheer
         views_hidden = views_beheer
     else:
-        config_hidden = await hidden_dashboard.async_load(force=False)
-        config_hidden = dict(config_hidden) if isinstance(config_hidden, dict) else {}
+        config_hidden = await _load_config(hidden_dashboard)
         views_hidden = list(config_hidden.get("views") or [])
 
     target_idx = None
@@ -220,7 +228,8 @@ async def async_install_dashboard(
             break
     if target_idx is None:
         # Fresh installs may not have a stored view yet; create it.
-        views_beheer.append({"title": target_view_path, "path": target_view_path, "cards": []})
+        title = "Home" if target_view_path == "home" else target_view_path
+        views_beheer.append({"title": title, "path": target_view_path, "cards": []})
         target_idx = len(views_beheer) - 1
         _LOGGER.info(
             "ToDa: view '%s' not found in '%s', creating it",
