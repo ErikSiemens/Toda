@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-import voluptuous as vol
+try:
+    import probatio as vol
+except ImportError:  # pragma: no cover - legacy Home Assistant
+    import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant, callback
@@ -68,10 +71,20 @@ def _add_current(options: list[dict[str, str]], current: str) -> None:
         options.insert(0, {"value": current, "label": f"{current} (current)"})
 
 
-async def _form_schema(
+def _select(options: list[dict[str, str]]) -> selector.SelectSelector:
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=options,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+            custom_value=True,
+        )
+    )
+
+
+async def _base_schema(
     hass: HomeAssistant, values: dict | None = None
 ) -> vol.Schema:
-    """Build the form with the two required choices and conditional advanced fields."""
+    """Build the 2 required choices; advanced fields stay behind a toggle."""
     values = {**DEFAULTS, **(values or {})}
     choices = await _async_lovelace_choices(hass)
 
@@ -92,33 +105,31 @@ async def _form_schema(
 
     beheer_default = (values.get("beheer_view") or "").strip()
     dashboard_default = (values.get("hidden_dashboard") or "").strip() or SAME_DASHBOARD
-
     _add_current(beheer_options, beheer_default)
     _add_current(dashboard_options, (values.get("hidden_dashboard") or "").strip())
 
+    return vol.Schema(
+        {
+            vol.Required("beheer_view", default=beheer_default): _select(beheer_options),
+            vol.Optional("hidden_dashboard", default=dashboard_default): _select(
+                dashboard_options
+            ),
+            vol.Optional("show_advanced_options", default=False): selector.BooleanSelector(),
+        }
+    )
+
+
+def _advanced_schema(values: dict | None = None) -> vol.Schema:
+    """Build the optional advanced form."""
+    values = {**DEFAULTS, **(values or {})}
     navigation_default = (values.get("navigation_path") or "").strip() or NO_NAVIGATION
     navigation_options: list[dict[str, str]] = [
         {"value": NO_NAVIGATION, "label": "None (open the ToDa tab)"}
     ]
     _add_current(navigation_options, (values.get("navigation_path") or "").strip())
 
-    def _select(options: list[dict[str, str]]) -> selector.SelectSelector:
-        return selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=options,
-                mode=selector.SelectSelectorMode.DROPDOWN,
-                custom_value=True,
-            )
-        )
-
     return vol.Schema(
         {
-            vol.Required("beheer_view", default=beheer_default): _select(
-                beheer_options
-            ),
-            vol.Optional(
-                "hidden_dashboard", default=dashboard_default
-            ): _select(dashboard_options),
             vol.Optional(
                 "hidden_view",
                 default=(values.get("hidden_view") or "ToDa").strip() or "ToDa",
@@ -127,10 +138,9 @@ async def _form_schema(
                 "hidden_view_title",
                 default=(values.get("hidden_view_title") or "ToDa").strip() or "ToDa",
             ): selector.TextSelector(),
-            vol.Optional(
-                "navigation_path",
-                default=navigation_default,
-            ): _select(navigation_options),
+            vol.Optional("navigation_path", default=navigation_default): _select(
+                navigation_options
+            ),
         }
     )
 
@@ -177,13 +187,19 @@ class ThermostatenManagerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    def __init__(self) -> None:
+        self._pending: dict[str, Any] = {}
+
     async def async_step_user(self, user_input=None):
         errors = {}
         placeholders = {"missing_block": ""}
         if user_input is not None:
             base = _normalize_base(user_input)
             if _valid_beheer_view(base):
-                data = {**base, **_normalize_advanced(user_input, DEFAULTS)}
+                self._pending = base
+                if user_input.get("show_advanced_options"):
+                    return await self.async_step_advanced()
+                data = {**base, **_normalize_advanced(None, DEFAULTS)}
                 result = await async_try_install_dashboard(self.hass, data)
                 if result.get("ok"):
                     return self.async_create_entry(
@@ -209,7 +225,38 @@ class ThermostatenManagerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=await _form_schema(self.hass, user_input),
+            data_schema=await _base_schema(self.hass, user_input),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_advanced(self, user_input=None):
+        errors = {}
+        placeholders = {"missing_block": ""}
+        if user_input is not None:
+            data = {**self._pending, **_normalize_advanced(user_input, DEFAULTS)}
+            result = await async_try_install_dashboard(self.hass, data)
+            if result.get("ok"):
+                return self.async_create_entry(
+                    title="Thermostat Manager",
+                    data={"entities": [], **data},
+                )
+            reason = result.get("reason", "install_failed")
+            if reason == "card_install_failed":
+                errors["base"] = "card_install_failed"
+                placeholders["cards"] = ", ".join(result.get("missing") or [])
+                placeholders["missing_block"] = (
+                    "**Could not install required frontend cards:** "
+                    + placeholders["cards"]
+                    + "\n\nCheck the Home Assistant internet connection, then "
+                    "hard refresh the screen (PC: Ctrl+F5) and submit again.\n\n"
+                )
+            else:
+                errors["base"] = "install_failed"
+
+        return self.async_show_form(
+            step_id="advanced",
+            data_schema=_advanced_schema(DEFAULTS),
             errors=errors,
             description_placeholders=placeholders,
         )
@@ -223,6 +270,9 @@ class ThermostatenManagerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class ThermostatenManagerOptionsFlow(config_entries.OptionsFlow):
     """Edit dashboard install settings after setup."""
 
+    def __init__(self) -> None:
+        self._pending: dict[str, Any] = {}
+
     async def async_step_init(self, user_input=None):
         errors = {}
         placeholders = {"missing_block": ""}
@@ -230,7 +280,10 @@ class ThermostatenManagerOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             base = _normalize_base(user_input)
             if _valid_beheer_view(base):
-                options = {**base, **_normalize_advanced(user_input, current)}
+                self._pending = base
+                if user_input.get("show_advanced_options"):
+                    return await self.async_step_advanced()
+                options = {**base, **_normalize_advanced(None, current)}
                 result = await async_try_install_dashboard(self.hass, {**current, **options})
                 if result.get("ok"):
                     return self.async_create_entry(title="", data=options)
@@ -253,9 +306,38 @@ class ThermostatenManagerOptionsFlow(config_entries.OptionsFlow):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=await _form_schema(
+            data_schema=await _base_schema(
                 self.hass, user_input if user_input is not None else current
             ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_advanced(self, user_input=None):
+        errors = {}
+        placeholders = {"missing_block": ""}
+        current = {**DEFAULTS, **(self.config_entry.data or {}), **(self.config_entry.options or {})}
+        if user_input is not None:
+            options = {**self._pending, **_normalize_advanced(user_input, current)}
+            result = await async_try_install_dashboard(self.hass, {**current, **options})
+            if result.get("ok"):
+                return self.async_create_entry(title="", data=options)
+            reason = result.get("reason", "install_failed")
+            if reason == "card_install_failed":
+                errors["base"] = "card_install_failed"
+                placeholders["cards"] = ", ".join(result.get("missing") or [])
+                placeholders["missing_block"] = (
+                    "**Could not install required frontend cards:** "
+                    + placeholders["cards"]
+                    + "\n\nCheck the Home Assistant internet connection, then "
+                    "hard refresh the screen (PC: Ctrl+F5) and submit again.\n\n"
+                )
+            else:
+                errors["base"] = "install_failed"
+
+        return self.async_show_form(
+            step_id="advanced",
+            data_schema=_advanced_schema(current),
             errors=errors,
             description_placeholders=placeholders,
         )
