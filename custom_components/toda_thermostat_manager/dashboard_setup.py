@@ -154,17 +154,23 @@ async def async_install_dashboard(
     if lovelace_data is None:
         raise HomeAssistantError("Lovelace is not loaded")
 
-    dashboards = getattr(lovelace_data, "dashboards", None)
-    if not dashboards:
-        raise HomeAssistantError("No Lovelace dashboards found")
+    dashboards = getattr(lovelace_data, "dashboards", None) or {}
+
+    def _get_dashboard(key: str):
+        if key in dashboards:
+            return dashboards[key]
+        if key == "lovelace":
+            # Fresh HA may store default dashboard under None.
+            if None in dashboards:
+                return dashboards[None]
+            # Some builds expose it as attribute.
+            default = getattr(lovelace_data, "config", None)
+            if default is not None and hasattr(default, "async_load"):
+                return default
+        return None
 
     hidden_dashboard_url_path = hidden_dashboard_url_path or dashboard_url_path
-    for key in (dashboard_url_path, hidden_dashboard_url_path):
-        if key not in dashboards:
-            available = ", ".join(str(k) for k in dashboards.keys())
-            raise HomeAssistantError(
-                f"Dashboard '{key}' not found (available: {available})"
-            )
+
 
     beheer_view_url = _view_url_path(dashboard_url_path, target_view_path)
     hidden_view_url = _view_url_path(hidden_dashboard_url_path, hidden_view_path)
@@ -186,8 +192,13 @@ async def async_install_dashboard(
     if not isinstance(overige_cards, list):
         raise HomeAssistantError("overige_cards.yaml must contain a YAML list of cards")
 
-    beheer_dashboard = dashboards[dashboard_url_path]
-    hidden_dashboard = dashboards[hidden_dashboard_url_path]
+    beheer_dashboard = _get_dashboard(dashboard_url_path)
+    hidden_dashboard = _get_dashboard(hidden_dashboard_url_path)
+    if beheer_dashboard is None or hidden_dashboard is None:
+        available = ", ".join(str(k) for k in dashboards.keys())
+        raise HomeAssistantError(
+            f"Dashboard '{dashboard_url_path if beheer_dashboard is None else hidden_dashboard_url_path}' not found (available: {available})"
+        )
     same_dashboard = dashboard_url_path == hidden_dashboard_url_path
 
     config_beheer = await beheer_dashboard.async_load(force=False)
@@ -208,8 +219,13 @@ async def async_install_dashboard(
             target_idx = idx
             break
     if target_idx is None:
-        raise HomeAssistantError(
-            f"View '{target_view_path}' not found in dashboard '{dashboard_url_path}'"
+        # Fresh installs may not have a stored view yet; create it.
+        views_beheer.append({"title": target_view_path, "path": target_view_path, "cards": []})
+        target_idx = len(views_beheer) - 1
+        _LOGGER.info(
+            "ToDa: view '%s' not found in '%s', creating it",
+            target_view_path,
+            dashboard_url_path,
         )
 
     target = dict(views_beheer[target_idx])

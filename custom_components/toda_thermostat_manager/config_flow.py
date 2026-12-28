@@ -30,6 +30,24 @@ DEFAULTS = {
 }
 
 
+def _collect_views(conf: Any) -> list[tuple[str, str]]:
+    """Return (path, title) pairs from a Lovelace config."""
+    views: list[tuple[str, str]] = []
+    if not isinstance(conf, dict):
+        return views
+    for view in conf.get("views") or []:
+        if not isinstance(view, dict):
+            continue
+        path = view.get("path")
+        if path is None or str(path).strip() == "":
+            # Some dashboards/views have no explicit path; skip non-addressable.
+            continue
+        path = str(path).strip()
+        title = str(view.get("title") or path).strip() or path
+        views.append((path, title))
+    return views
+
+
 async def _async_lovelace_choices(
     hass: HomeAssistant,
 ) -> list[tuple[str, list[tuple[str, str]]]]:
@@ -40,28 +58,35 @@ async def _async_lovelace_choices(
     because the installer cannot save into them.
     """
     lovelace = hass.data.get("lovelace")
-    dashboards = getattr(lovelace, "dashboards", None) or {}
+    dashboards = dict(getattr(lovelace, "dashboards", None) or {})
     yaml_dashboards = getattr(lovelace, "yaml_dashboards", None) or {}
+
+    # Always consider the default dashboard on fresh installs.
+    if None not in dashboards and "lovelace" not in dashboards:
+        default = getattr(lovelace, "default_config", None) or getattr(lovelace, "config", None)
+        if default is not None:
+            dashboards[None] = default
+        else:
+            dashboards[None] = None
 
     result: list[tuple[str, list[tuple[str, str]]]] = []
     for url_path in sorted(dashboards, key=lambda key: str(key)):
         if url_path in yaml_dashboards:
             continue
-        key = url_path or "lovelace"
-        config_obj = dashboards[url_path]
-        try:
-            conf = await config_obj.async_load(force=False)
-        except Exception:  # noqa: BLE001 - a broken dashboard must not block the flow
-            conf = None
-
-        views: list[tuple[str, str]] = []
-        if isinstance(conf, dict):
-            for view in conf.get("views") or []:
-                if isinstance(view, dict) and view.get("path"):
-                    views.append(
-                        (str(view["path"]), str(view.get("title") or view["path"]))
-                    )
+        key = "lovelace" if url_path in (None, "lovelace") else str(url_path)
+        config_obj = dashboards.get(url_path)
+        conf = None
+        if config_obj is not None:
+            try:
+                conf = await config_obj.async_load(force=False)
+            except Exception:  # noqa: BLE001 - broken dashboard must not block flow
+                conf = None
+        views = _collect_views(conf)
         result.append((key, views))
+
+    # Ensure default dashboard is present even if discovery was unusual.
+    if not any(d == "lovelace" for d, _ in result):
+        result.insert(0, ("lovelace", []))
     return result
 
 
@@ -108,9 +133,17 @@ async def _base_schema(
     _add_current(beheer_options, beheer_default)
     _add_current(dashboard_options, (values.get("hidden_dashboard") or "").strip())
 
+    # Fresh/empty installs may expose no stored views. Use a text field so the
+    # user can type dashboard/view directly (e.g. lovelace/home).
+    beheer_field = (
+        selector.TextSelector()
+        if not beheer_options
+        else _select(beheer_options)
+    )
+
     return vol.Schema(
         {
-            vol.Required("beheer_view", default=beheer_default): _select(beheer_options),
+            vol.Required("beheer_view", default=beheer_default): beheer_field,
             vol.Optional("hidden_dashboard", default=dashboard_default): _select(
                 dashboard_options
             ),
@@ -175,7 +208,7 @@ def _normalize_advanced(user_input: dict[str, Any] | None, current: dict) -> dic
 
 
 def _valid_beheer_view(values: dict) -> bool:
-    raw = values.get("beheer_view") or ""
+    raw = (values.get("beheer_view") or "").strip()
     if "/" not in raw:
         return False
     dashboard, view = raw.split("/", 1)
