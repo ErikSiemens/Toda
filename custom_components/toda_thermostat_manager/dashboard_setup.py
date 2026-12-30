@@ -223,7 +223,13 @@ async def async_install_dashboard(
 
     target_idx = None
     for idx, view in enumerate(views_beheer):
-        if isinstance(view, dict) and view.get("path") == target_view_path:
+        if not isinstance(view, dict):
+            continue
+        view_path = view.get("path")
+        # Views without an explicit path are addressed by their index in HA.
+        if view_path == target_view_path or (
+            not view_path and str(idx) == target_view_path
+        ):
             target_idx = idx
             break
     if target_idx is None:

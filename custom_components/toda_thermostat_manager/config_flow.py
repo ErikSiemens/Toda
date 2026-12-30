@@ -10,6 +10,7 @@ except ImportError:  # pragma: no cover - legacy Home Assistant
     import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 
@@ -42,43 +43,68 @@ DEFAULTS = {
 
 
 def _collect_views(conf: Any) -> list[tuple[str, str]]:
-    """Return (path, title) pairs from a Lovelace config."""
+    """Return (path, title) pairs for every existing view in a Lovelace config.
+
+    Home Assistant addresses views without an explicit ``path`` by their index
+    ("0", "1", ...), so those views are included too instead of being skipped.
+    """
     views: list[tuple[str, str]] = []
     if not isinstance(conf, dict):
         return views
-    for view in conf.get("views") or []:
+    for idx, view in enumerate(conf.get("views") or []):
         if not isinstance(view, dict):
             continue
         path = view.get("path")
         if path is None or str(path).strip() == "":
-            continue
+            path = str(idx)
         path = str(path).strip()
-        title = str(view.get("title") or path).strip() or path
+        title = str(view.get("title") or "").strip()
+        if not title:
+            title = "Home" if idx == 0 else f"View {idx + 1}"
         views.append((path, title))
     return views
 
 
 async def _async_lovelace_choices(
     hass: HomeAssistant,
-) -> list[tuple[str, list[tuple[str, str]]]]:
-    """Return (dashboard, [(view_path, view_title), ...]) for writable dashboards.
+) -> list[tuple[str, str, list[tuple[str, str]]]]:
+    """Return (dashboard key, label, [(view_path, view_title), ...]) for writable dashboards.
 
     Only Lovelace dashboards that Home Assistant can write to are offered. The
-    default dashboard is exposed as "lovelace"; YAML-mode dashboards are skipped
+    default dashboard is exposed as "lovelace" and labelled "Overview" (the
+    name shown in Home Assistant's sidebar); YAML-mode dashboards are skipped
     because the installer cannot save into them. On a fresh install the default
     dashboard is auto-generated (async_load raises ConfigNotFound); offer
-    "lovelace / Home" so the installer can create the views there.
+    "Overview / Home" so the installer can create the views there.
     """
     lovelace = hass.data.get("lovelace")
     dashboards = dict(getattr(lovelace, "dashboards", None) or {})
     yaml_dashboards = getattr(lovelace, "yaml_dashboards", None) or {}
+    panels = hass.data.get(frontend.DATA_PANELS) or {}
 
-    result: list[tuple[str, list[tuple[str, str]]]] = []
-    for url_path in sorted(dashboards, key=lambda key: str(key)):
+    def _label(key: str, url_path: Any) -> str:
+        if key == "lovelace":
+            return "Overview"
+        panel = panels.get(url_path)
+        title = getattr(panel, "sidebar_title", None)
+        if isinstance(title, str) and title.strip() and not title.startswith("component."):
+            return title.strip()
+        return key
+
+    # Prefer the real "lovelace" entry over the legacy None entry when HA has
+    # migrated the default dashboard into the dashboards collection.
+    ordered = sorted(
+        dashboards.items(),
+        key=lambda item: (0 if item[0] == "lovelace" else 1, str(item[0])),
+    )
+
+    by_key: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+    for url_path, config_obj in ordered:
         if url_path in yaml_dashboards:
             continue
         key = "lovelace" if url_path in (None, "lovelace") else str(url_path)
-        config_obj = dashboards[url_path]
+        if key in by_key:
+            continue
         conf = None
         try:
             conf = await config_obj.async_load(force=False)
@@ -88,11 +114,12 @@ async def _async_lovelace_choices(
         views = _collect_views(conf)
         if key == "lovelace" and not views:
             views = [("home", "Home")]
-        result.append((key, views))
+        by_key[key] = (_label(key, url_path), views)
 
-    if not any(d == "lovelace" for d, _ in result):
-        result.insert(0, ("lovelace", [("home", "Home")]))
-    return result
+    if "lovelace" not in by_key:
+        by_key["lovelace"] = ("Overview", [("home", "Home")])
+
+    return [(key, label, views) for key, (label, views) in by_key.items()]
 
 
 def _add_current(options: list[dict[str, str]], current: str) -> None:
@@ -131,13 +158,13 @@ async def _form_schema(
         {"value": SAME_DASHBOARD, "label": "Same as management view"}
     ]
 
-    for dashboard, views in choices:
-        dashboard_options.append({"value": dashboard, "label": dashboard})
+    for dashboard, label, views in choices:
+        dashboard_options.append({"value": dashboard, "label": label})
         for view_path, view_title in views:
             beheer_options.append(
                 {
                     "value": f"{dashboard}/{view_path}",
-                    "label": f"{dashboard} / {view_title}",
+                    "label": f"{label} / {view_title}",
                 }
             )
 
@@ -192,14 +219,52 @@ async def _form_schema(
     )
 
 
-def _normalize_base(user_input: dict[str, Any] | None) -> dict:
+def _resolve_beheer_view(value: str, choices: list[tuple[str, str, list[tuple[str, str]]]]) -> str:
+    """Map typed dashboard titles/paths (e.g. 'Overview') onto a real dashboard/view."""
+    value = value.strip()
+    if not value:
+        return value
+
+    if "/" not in value:
+        # "Overview" or "lovelace" means the first existing view of that dashboard.
+        for key, label, views in choices:
+            if value.casefold() in {key.casefold(), label.casefold()}:
+                return f"{key}/{views[0][0]}" if views else f"{key}/home"
+        return value
+
+    dashboard_part, view_part = (part.strip() for part in value.split("/", 1))
+    for key, label, views in choices:
+        if dashboard_part.casefold() not in {key.casefold(), label.casefold()}:
+            continue
+        for view_path, view_title in views:
+            if view_part.casefold() in {view_path.casefold(), view_title.casefold()}:
+                return f"{key}/{view_path}"
+        return f"{key}/{view_part}"
+    return value
+
+
+def _resolve_dashboard(value: str, choices: list[tuple[str, str, list[tuple[str, str]]]]) -> str:
+    """Map a typed dashboard title (e.g. 'Overview') onto its dashboard key."""
+    value = value.strip()
+    for key, label, _ in choices:
+        if value.casefold() in {key.casefold(), label.casefold()}:
+            return key
+    return value
+
+
+async def _normalize_base(hass: HomeAssistant, user_input: dict[str, Any] | None) -> dict:
     """Normalize the simple form values."""
     raw = user_input or {}
+    choices = await _async_lovelace_choices(hass)
     hidden_dashboard = (raw.get("hidden_dashboard") or "").strip()
     if hidden_dashboard == SAME_DASHBOARD:
         hidden_dashboard = ""
+    else:
+        hidden_dashboard = _resolve_dashboard(hidden_dashboard, choices)
     return {
-        "beheer_view": (raw.get("beheer_view") or "").strip(),
+        "beheer_view": _resolve_beheer_view(
+            (raw.get("beheer_view") or "").strip(), choices
+        ),
         "hidden_dashboard": hidden_dashboard,
     }
 
@@ -233,7 +298,7 @@ async def _async_install_from_form(
     hass: HomeAssistant, user_input: dict, current: dict, errors: dict, placeholders: dict
 ) -> dict | None:
     """Validate and install from submitted form data; fill errors/placeholders."""
-    base = _normalize_base(user_input)
+    base = await _normalize_base(hass, user_input)
     if not _valid_beheer_view(base):
         errors["beheer_view"] = "invalid_beheer_view"
         return None

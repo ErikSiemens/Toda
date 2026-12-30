@@ -71,8 +71,8 @@ class TodaBlockTemperatureNumber(NumberEntity):
 
         attr = state.attributes or {}
 
-        block = attr.get("block", {})
-        meta = attr.get("meta", {})
+        block = attr.get("block") or {}
+        meta = attr.get("meta") or {}
 
         _LOGGER.error("BLOCKDT NUMBER: attributes read")
 

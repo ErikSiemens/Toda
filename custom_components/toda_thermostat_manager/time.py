@@ -63,7 +63,7 @@ class BaseBlockTime(TimeEntity):
             return
 
         attr = state.attributes or {}
-        block = attr.get("block", {})
+        block = attr.get("block") or {}
 
         value = block.get(self.key)
 

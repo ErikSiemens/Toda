@@ -20,7 +20,7 @@
       }
     },
     "error": {
-      "invalid_beheer_view": "Enter a dashboard and view as dashboard/view (for example lovelace/home).",
+      "invalid_beheer_view": "Select an existing dashboard/view (for example Overview / Home).",
       "install_failed": "ToDa dashboard install failed. Check the logs for details, then submit again.",
       "card_install_failed": "Could not install required frontend cards: {cards}. Check the Home Assistant internet connection and submit again."
     }
@@ -46,7 +46,7 @@
       }
     },
     "error": {
-      "invalid_beheer_view": "Enter a dashboard and view as dashboard/view (for example lovelace/home).",
+      "invalid_beheer_view": "Select an existing dashboard/view (for example Overview / Home).",
       "install_failed": "ToDa dashboard install failed. Check the logs for details, then submit again.",
       "card_install_failed": "Could not install required frontend cards: {cards}. Check the Home Assistant internet connection and submit again."
     }
