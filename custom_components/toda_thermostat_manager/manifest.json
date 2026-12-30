@@ -1,7 +1,7 @@
 {
   "domain": "toda_thermostat_manager",
   "name": "Thermostat Manager",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "logo": "logo_toda.png",
   "icon": "logo_toda.png",
   "config_flow": true,
